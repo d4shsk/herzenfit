@@ -1,0 +1,536 @@
+import { describe, expect, it } from 'vitest';
+import { EXERCISES } from '../data/exercises';
+import type {
+  Equipment,
+  FitnessLevel,
+  MovementPattern,
+  WorkoutConfig,
+  WorkoutGoal,
+} from '../types/workout';
+import {
+  LABEL_MAPS,
+  generateWorkout,
+  getAlternativeExercises,
+  getMatchingExerciseCount,
+  replaceWorkoutItem,
+} from './generator';
+
+const ALL_GOALS: WorkoutGoal[] = ['warmup', 'endurance', 'strength', 'stretching'];
+const ALL_LEVELS: FitnessLevel[] = ['beginner', 'intermediate', 'advanced'];
+const TEST_DURATIONS = [10, 15, 20, 30, 45];
+
+function makeConfig(overrides: Partial<WorkoutConfig> = {}): WorkoutConfig {
+  return {
+    goal: 'strength',
+    level: 'intermediate',
+    durationMinutes: 20,
+    equipment: ['none'],
+    constraints: [],
+    dormMode: false,
+    ...overrides,
+  };
+}
+
+describe('EXERCISES catalog integrity', () => {
+  it('contains at least 48 distinct exercises with unique IDs and complete Russian coaching data', () => {
+    expect(EXERCISES.length).toBeGreaterThanOrEqual(48);
+    const ids = new Set(EXERCISES.map((e) => e.id));
+    expect(ids.size).toBe(EXERCISES.length);
+
+    for (const ex of EXERCISES) {
+      expect(ex.name.trim().length).toBeGreaterThan(3);
+      expect(ex.subtitle.trim().length).toBeGreaterThan(3);
+      expect(ex.goals.length).toBeGreaterThan(0);
+      expect(ex.phases.length).toBeGreaterThan(0);
+      expect(ex.levels.length).toBeGreaterThan(0);
+      expect(ex.targetMuscles.length).toBeGreaterThan(0);
+      expect(ex.technique.length).toBeGreaterThanOrEqual(3);
+      expect(ex.breathing.trim().length).toBeGreaterThan(5);
+      expect(ex.commonMistakes.length).toBeGreaterThanOrEqual(2);
+      expect(ex.modification.trim().length).toBeGreaterThan(5);
+    }
+  });
+
+  it('covers all 15 movement patterns, all equipment categories, and both dorm-safe and dynamic exercises', () => {
+    const patterns = new Set<MovementPattern>(EXERCISES.map((e) => e.pattern));
+    const expectedPatterns: MovementPattern[] = [
+      'mobility-neck-shoulders',
+      'mobility-spine',
+      'mobility-hips',
+      'cardio-low-impact',
+      'cardio-high-impact',
+      'push',
+      'pull',
+      'squat',
+      'hinge',
+      'lunge',
+      'core-plank',
+      'core-floor',
+      'stretch-upper',
+      'stretch-lower',
+      'stretch-full',
+    ];
+    for (const pattern of expectedPatterns) {
+      expect(patterns.has(pattern)).toBe(true);
+    }
+
+    const eqTypes: Equipment[] = [
+      'mat',
+      'dumbbells',
+      'resistance-band',
+      'chair',
+      'water-bottles',
+    ];
+    for (const eq of eqTypes) {
+      expect(EXERCISES.some((e) => e.requiredEquipment.includes(eq))).toBe(true);
+    }
+
+    const dormSafeCount = EXERCISES.filter(
+      (e) => !e.tags.hasJumps && !e.tags.isNoisy && !e.tags.needsLargeSpace,
+    ).length;
+    const highImpactCount = EXERCISES.filter(
+      (e) => e.tags.hasJumps || e.tags.isNoisy || e.tags.needsLargeSpace,
+    ).length;
+
+    expect(dormSafeCount).toBeGreaterThanOrEqual(40);
+    expect(highImpactCount).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe('generateWorkout matrix across goals, levels, and durations', () => {
+  it('generates valid non-empty workouts within ±15% of target duration for all 4 goals × 3 levels × durations', () => {
+    for (const goal of ALL_GOALS) {
+      for (const level of ALL_LEVELS) {
+        for (const durationMinutes of TEST_DURATIONS) {
+          const config = makeConfig({ goal, level, durationMinutes });
+          const workout = generateWorkout(config, 1);
+          const targetSec = durationMinutes * 60;
+
+          expect(workout.items.length).toBeGreaterThanOrEqual(4);
+          expect(workout.totalWorkSec + workout.totalRestSec).toBe(
+            workout.totalDurationSec,
+          );
+          expect(workout.estimatedKcal).toBeGreaterThan(0);
+          expect(workout.notes.length).toBeGreaterThanOrEqual(1);
+          expect(workout.code).toMatch(/^HF-(MOB|END|STR|FLX)-\d{2}/);
+
+          // Target duration tolerance (±15%)
+          expect(workout.totalDurationSec).toBeGreaterThanOrEqual(targetSec * 0.85);
+          expect(workout.totalDurationSec).toBeLessThanOrEqual(targetSec * 1.15);
+
+          // Phase breakdown consistency
+          const breakdownDuration = workout.phaseBreakdown.reduce(
+            (sum, p) => sum + p.durationSec,
+            0,
+          );
+          const breakdownCount = workout.phaseBreakdown.reduce(
+            (sum, p) => sum + p.count,
+            0,
+          );
+          expect(breakdownDuration).toBe(workout.totalDurationSec);
+          expect(breakdownCount).toBe(workout.items.length);
+
+          // Last item has zero trailing rest
+          expect(workout.items[workout.items.length - 1].restSec).toBe(0);
+        }
+      }
+    }
+  });
+
+  it('builds proper phase structures for each goal', () => {
+    const strength = generateWorkout(makeConfig({ goal: 'strength', durationMinutes: 20 }), 1);
+    const strengthPhases = new Set(strength.items.map((i) => i.phase));
+    expect(strengthPhases).toEqual(new Set(['warmup', 'main', 'cooldown']));
+
+    const endurance = generateWorkout(makeConfig({ goal: 'endurance', durationMinutes: 20 }), 1);
+    const endurancePhases = new Set(endurance.items.map((i) => i.phase));
+    expect(endurancePhases).toEqual(new Set(['warmup', 'main', 'cooldown']));
+
+    const warmup = generateWorkout(makeConfig({ goal: 'warmup', durationMinutes: 15 }), 1);
+    expect(warmup.items.every((i) => i.phase === 'warmup')).toBe(true);
+
+    const stretching = generateWorkout(makeConfig({ goal: 'stretching', durationMinutes: 20 }), 1);
+    const stretchPhases = new Set(stretching.items.map((i) => i.phase));
+    expect(stretchPhases.has('warmup')).toBe(true);
+    expect(stretchPhases.has('cooldown')).toBe(true);
+  });
+
+  it('never places passive stretches (stretch-*) into the main phase of strength or endurance workouts across all levels, durations, and constraints', () => {
+    const activeGoals: WorkoutGoal[] = ['strength', 'endurance'];
+    const constraintProfiles: Array<Partial<WorkoutConfig>> = [
+      { dormMode: false, constraints: [] },
+      { dormMode: true, constraints: [] },
+      { dormMode: true, constraints: ['knee-friendly'] },
+      { dormMode: true, constraints: ['wrist-friendly'] },
+      {
+        dormMode: true,
+        constraints: ['no-jumps', 'quiet', 'small-space', 'knee-friendly', 'wrist-friendly'],
+      },
+    ];
+
+    for (const goal of activeGoals) {
+      for (const level of ALL_LEVELS) {
+        for (const durationMinutes of TEST_DURATIONS) {
+          for (const profile of constraintProfiles) {
+            const config = makeConfig({ goal, level, durationMinutes, ...profile });
+            const workout = generateWorkout(config, 7);
+            const mainItems = workout.items.filter((i) => i.phase === 'main');
+            expect(mainItems.length).toBeGreaterThan(0);
+
+            for (const item of mainItems) {
+              expect(item.exercise.pattern.startsWith('stretch-')).toBe(false);
+            }
+          }
+        }
+      }
+    }
+
+    // Also ensure getAlternativeExercises for a main strength/endurance item excludes passive stretches
+    for (const goal of activeGoals) {
+      const config = makeConfig({
+        goal,
+        level: 'intermediate',
+        dormMode: true,
+        constraints: ['knee-friendly', 'wrist-friendly'],
+      });
+      const workout = generateWorkout(config, 1);
+      const mainItem = workout.items.find((i) => i.phase === 'main')!;
+      const alternatives = getAlternativeExercises(mainItem.exercise.id, config, []);
+      expect(alternatives.length).toBeGreaterThan(0);
+      for (const alt of alternatives) {
+        expect(alt.pattern.startsWith('stretch-')).toBe(false);
+      }
+    }
+  });
+});
+
+describe('Dorm mode and joint constraints enforcement', () => {
+  it('strictly excludes jumping, noisy, and large-space exercises in dorm mode across all goals and levels', () => {
+    for (const goal of ALL_GOALS) {
+      for (const level of ALL_LEVELS) {
+        const workout = generateWorkout(
+          makeConfig({
+            goal,
+            level,
+            durationMinutes: 20,
+            dormMode: true,
+          }),
+          3,
+        );
+
+        expect(workout.items.length).toBeGreaterThan(0);
+        expect(workout.code).toContain('Q');
+        expect(workout.title).toContain('Тихий режим');
+
+        for (const item of workout.items) {
+          expect(item.exercise.tags.hasJumps).toBe(false);
+          expect(item.exercise.tags.isNoisy).toBe(false);
+          expect(item.exercise.tags.needsLargeSpace).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('strictly excludes highKneeLoad when knee-friendly is enabled', () => {
+    for (const goal of ALL_GOALS) {
+      const workout = generateWorkout(
+        makeConfig({
+          goal,
+          durationMinutes: 20,
+          constraints: ['knee-friendly'],
+        }),
+        2,
+      );
+
+      expect(workout.items.length).toBeGreaterThan(0);
+      for (const item of workout.items) {
+        expect(item.exercise.tags.highKneeLoad).toBe(false);
+      }
+    }
+  });
+
+  it('strictly excludes highWristLoad when wrist-friendly is enabled', () => {
+    for (const goal of ALL_GOALS) {
+      const workout = generateWorkout(
+        makeConfig({
+          goal,
+          durationMinutes: 20,
+          constraints: ['wrist-friendly'],
+        }),
+        2,
+      );
+
+      expect(workout.items.length).toBeGreaterThan(0);
+      for (const item of workout.items) {
+        expect(item.exercise.tags.highWristLoad).toBe(false);
+      }
+    }
+  });
+
+  it('never returns empty and obeys all constraints simultaneously under maximum restrictions', () => {
+    for (const goal of ALL_GOALS) {
+      const workout = generateWorkout(
+        makeConfig({
+          goal,
+          level: 'beginner',
+          durationMinutes: 30,
+          equipment: ['none'],
+          dormMode: true,
+          constraints: [
+            'no-jumps',
+            'quiet',
+            'small-space',
+            'knee-friendly',
+            'wrist-friendly',
+          ],
+        }),
+        5,
+      );
+
+      expect(workout.items.length).toBeGreaterThanOrEqual(4);
+      for (const item of workout.items) {
+        expect(item.exercise.tags.hasJumps).toBe(false);
+        expect(item.exercise.tags.isNoisy).toBe(false);
+        expect(item.exercise.tags.needsLargeSpace).toBe(false);
+        expect(item.exercise.tags.highKneeLoad).toBe(false);
+        expect(item.exercise.tags.highWristLoad).toBe(false);
+        expect(item.exercise.requiredEquipment).toEqual([]);
+      }
+    }
+  });
+});
+
+describe('Equipment selection & prioritization', () => {
+  it('includes dumbbell exercises when dumbbells are selected and never includes unselected equipment', () => {
+    const workout = generateWorkout(
+      makeConfig({
+        goal: 'strength',
+        level: 'intermediate',
+        durationMinutes: 20,
+        equipment: ['dumbbells'],
+      }),
+      1,
+    );
+
+    const hasDumbbellExercise = workout.items.some((i) =>
+      i.exercise.requiredEquipment.includes('dumbbells'),
+    );
+    expect(hasDumbbellExercise).toBe(true);
+
+    for (const item of workout.items) {
+      for (const eq of item.exercise.requiredEquipment) {
+        expect(eq === 'none' || eq === 'dumbbells').toBe(true);
+      }
+    }
+  });
+
+  it('includes resistance-band exercises when resistance-band is selected', () => {
+    const workout = generateWorkout(
+      makeConfig({
+        goal: 'strength',
+        level: 'intermediate',
+        durationMinutes: 20,
+        equipment: ['resistance-band'],
+        dormMode: true,
+      }),
+      1,
+    );
+
+    const hasBandExercise = workout.items.some((i) =>
+      i.exercise.requiredEquipment.includes('resistance-band'),
+    );
+    expect(hasBandExercise).toBe(true);
+
+    // Even with resistance-band, dorm mode must exclude band-lateral-walks (needsLargeSpace)
+    for (const item of workout.items) {
+      expect(item.exercise.tags.needsLargeSpace).toBe(false);
+    }
+  });
+
+  it('includes water-bottles exercises when water-bottles are selected', () => {
+    const workout = generateWorkout(
+      makeConfig({
+        goal: 'strength',
+        durationMinutes: 20,
+        equipment: ['water-bottles'],
+        dormMode: true,
+      }),
+      1,
+    );
+
+    expect(
+      workout.items.some((i) =>
+        i.exercise.requiredEquipment.includes('water-bottles'),
+      ),
+    ).toBe(true);
+  });
+
+  it('updates getMatchingExerciseCount dynamically as constraints and equipment change', () => {
+    const base = makeConfig({
+      goal: 'endurance',
+      level: 'intermediate',
+      equipment: ['none'],
+      dormMode: false,
+    });
+    const dorm = { ...base, dormMode: true };
+    const strengthBase = makeConfig({
+      goal: 'strength',
+      equipment: ['none'],
+    });
+    const strengthDumbbells = makeConfig({
+      goal: 'strength',
+      equipment: ['dumbbells'],
+    });
+
+    expect(getMatchingExerciseCount(base)).toBeGreaterThan(
+      getMatchingExerciseCount(dorm),
+    );
+    expect(getMatchingExerciseCount(strengthDumbbells)).toBeGreaterThan(
+      getMatchingExerciseCount(strengthBase),
+    );
+  });
+});
+
+describe('Determinism, alternatives, and item replacement', () => {
+  it('is deterministic for the same seed and produces fresh mixes for different seeds', () => {
+    const config = makeConfig({ goal: 'strength', durationMinutes: 20 });
+    const w1a = generateWorkout(config, 42);
+    const w1b = generateWorkout(config, 42);
+    const w2 = generateWorkout(config, 99);
+
+    expect(w1a.items.map((i) => i.exercise.id)).toEqual(
+      w1b.items.map((i) => i.exercise.id),
+    );
+    expect(w1a.totalDurationSec).toBe(w1b.totalDurationSec);
+
+    const seq1 = w1a.items.map((i) => i.exercise.id).join(',');
+    const seq2 = w2.items.map((i) => i.exercise.id).join(',');
+    expect(seq1).not.toBe(seq2);
+  });
+
+  it('getAlternativeExercises strictly respects constraints, equipment, and exclusions', () => {
+    const config = makeConfig({
+      goal: 'strength',
+      level: 'intermediate',
+      equipment: ['none'],
+      dormMode: true,
+      constraints: ['knee-friendly', 'wrist-friendly'],
+    });
+    const workout = generateWorkout(config, 1);
+    const targetItem = workout.items.find((i) => i.phase === 'main')!;
+    const excludeIds = [workout.items[0].exercise.id];
+
+    const alternatives = getAlternativeExercises(
+      targetItem.exercise.id,
+      config,
+      excludeIds,
+    );
+
+    expect(alternatives.length).toBeGreaterThan(0);
+    for (const alt of alternatives) {
+      expect(alt.id).not.toBe(targetItem.exercise.id);
+      expect(excludeIds).not.toContain(alt.id);
+      expect(alt.tags.hasJumps).toBe(false);
+      expect(alt.tags.isNoisy).toBe(false);
+      expect(alt.tags.needsLargeSpace).toBe(false);
+      expect(alt.tags.highKneeLoad).toBe(false);
+      expect(alt.tags.highWristLoad).toBe(false);
+      expect(alt.requiredEquipment).toEqual([]);
+    }
+  });
+
+  it('replaceWorkoutItem replaces the chosen item and recalculates all totals accurately', () => {
+    const config = makeConfig({
+      goal: 'strength',
+      level: 'intermediate',
+      durationMinutes: 20,
+      dormMode: true,
+    });
+    const workout = generateWorkout(config, 1);
+    const target = workout.items.find((i) => i.phase === 'main')!;
+    const alternatives = getAlternativeExercises(target.exercise.id, config, []);
+    expect(alternatives.length).toBeGreaterThan(0);
+
+    const replacement = alternatives[0];
+    const updated = replaceWorkoutItem(workout, target.instanceId, replacement);
+
+    const replacedItem = updated.items.find(
+      (i) => i.instanceId === target.instanceId,
+    )!;
+    expect(replacedItem.exercise.id).toBe(replacement.id);
+    expect(replacedItem.workSec).toBe(replacement.defaultWorkSec[config.level]);
+
+    // Verify totals recalculated cleanly
+    const expectedWork = updated.items.reduce((s, i) => s + i.workSec, 0);
+    const expectedRest = updated.items.reduce((s, i) => s + i.restSec, 0);
+    const expectedBreakdownTotal = updated.phaseBreakdown.reduce(
+      (s, p) => s + p.durationSec,
+      0,
+    );
+
+    expect(updated.totalWorkSec).toBe(expectedWork);
+    expect(updated.totalRestSec).toBe(expectedRest);
+    expect(updated.totalDurationSec).toBe(expectedWork + expectedRest);
+    expect(expectedBreakdownTotal).toBe(updated.totalDurationSec);
+    expect(updated.estimatedKcal).toBeGreaterThan(0);
+  });
+
+  it('contains zero middot (·) or bullet (•) characters across catalog, LABEL_MAPS, and all generated workouts', () => {
+    const forbidden = /[·•]/;
+
+    for (const ex of EXERCISES) {
+      const fields: string[] = [
+        ex.name,
+        ex.subtitle,
+        ex.tempo ?? '',
+        ex.breathing,
+        ex.modification,
+        ...ex.targetMuscles,
+        ...ex.technique,
+        ...ex.commonMistakes,
+        ...(ex.recommendedReps ? Object.values(ex.recommendedReps) : []),
+      ];
+      for (const text of fields) {
+        expect(text).not.toMatch(forbidden);
+      }
+    }
+
+    for (const group of Object.values(LABEL_MAPS)) {
+      for (const label of Object.values(group)) {
+        expect(label).not.toMatch(forbidden);
+      }
+    }
+
+    const equipmentSets: Equipment[][] = [
+      ['none'],
+      ['dumbbells'],
+      ['resistance-band'],
+      ['chair'],
+      ['water-bottles'],
+    ];
+
+    for (const goal of ALL_GOALS) {
+      for (const level of ALL_LEVELS) {
+        for (const dormMode of [false, true]) {
+          for (const equipment of equipmentSets) {
+            const workout = generateWorkout(
+              makeConfig({ goal, level, dormMode, equipment, durationMinutes: 20 }),
+              1,
+            );
+            expect(workout.title).not.toMatch(forbidden);
+            expect(workout.code).not.toMatch(forbidden);
+            for (const note of workout.notes) {
+              expect(note).not.toMatch(forbidden);
+            }
+            for (const phase of workout.phaseBreakdown) {
+              expect(phase.label).not.toMatch(forbidden);
+            }
+            for (const item of workout.items) {
+              if (item.repsHint) expect(item.repsHint).not.toMatch(forbidden);
+            }
+          }
+        }
+      }
+    }
+  });
+});

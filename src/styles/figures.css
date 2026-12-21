@@ -1,0 +1,516 @@
+/* ==========================================================================
+   HERZEN / FIT — Animated Human Athlete Exercise Figures
+   Hierarchical SVG forward kinematics (transform-box: view-box, origin 0 0)
+   ========================================================================== */
+
+.hf-figure-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hf-fig-joint {
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+  will-change: transform;
+}
+
+/* Subtle pulsing guide arrow */
+.hf-fig-guide {
+  animation: hf-guide-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes hf-guide-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.95; }
+}
+
+/* --------------------------------------------------------------------------
+   1. SQUAT — Deep athletic squat anchored at floor ankles
+   -------------------------------------------------------------------------- */
+.hf-squat-shin {
+  animation: hf-squat-shin 2.6s ease-in-out infinite;
+}
+.hf-squat-thigh {
+  animation: hf-squat-thigh 2.6s ease-in-out infinite;
+}
+.hf-squat-torso {
+  animation: hf-squat-torso 2.6s ease-in-out infinite;
+}
+.hf-squat-arm {
+  animation: hf-squat-arm 2.6s ease-in-out infinite;
+}
+
+@keyframes hf-squat-shin {
+  0%, 100% { transform: rotate(2deg); }
+  45%, 55% { transform: rotate(25deg); }
+}
+@keyframes hf-squat-thigh {
+  0%, 100% { transform: rotate(-4deg); }
+  45%, 55% { transform: rotate(-102deg); }
+}
+@keyframes hf-squat-torso {
+  0%, 100% { transform: rotate(3deg); }
+  45%, 55% { transform: rotate(106deg); }
+}
+@keyframes hf-squat-arm {
+  0%, 100% { transform: rotate(10deg); }
+  45%, 55% { transform: rotate(-108deg); }
+}
+
+/* --------------------------------------------------------------------------
+   2. PUSH — Full push-up anchored at toes and hands
+   -------------------------------------------------------------------------- */
+.hf-push-body {
+  animation: hf-push-body 2.6s ease-in-out infinite;
+}
+.hf-push-forearm {
+  animation: hf-push-forearm 2.6s ease-in-out infinite;
+}
+.hf-push-upperarm {
+  animation: hf-push-upperarm 2.6s ease-in-out infinite;
+}
+
+@keyframes hf-push-body {
+  0%, 100% { transform: rotate(-20deg); }
+  46%, 54% { transform: rotate(-7deg); }
+}
+@keyframes hf-push-forearm {
+  0%, 100% { transform: rotate(-14deg); }
+  46%, 54% { transform: rotate(-48deg); }
+}
+@keyframes hf-push-upperarm {
+  0%, 100% { transform: rotate(20deg); }
+  46%, 54% { transform: rotate(134deg); }
+}
+
+/* --------------------------------------------------------------------------
+   3. LUNGE — Split-stance 90/90 lunge anchored at front ankle
+   -------------------------------------------------------------------------- */
+.hf-lunge-fshin {
+  animation: hf-lunge-fshin 2.8s ease-in-out infinite;
+}
+.hf-lunge-fthigh {
+  animation: hf-lunge-fthigh 2.8s ease-in-out infinite;
+}
+.hf-lunge-torso {
+  animation: hf-lunge-torso 2.8s ease-in-out infinite;
+}
+.hf-lunge-bthigh {
+  animation: hf-lunge-bthigh 2.8s ease-in-out infinite;
+}
+.hf-lunge-bshin {
+  animation: hf-lunge-bshin 2.8s ease-in-out infinite;
+}
+
+@keyframes hf-lunge-fshin {
+  0%, 100% { transform: rotate(-8deg); }
+  45%, 55% { transform: rotate(8deg); }
+}
+@keyframes hf-lunge-fthigh {
+  0%, 100% { transform: rotate(-34deg); }
+  45%, 55% { transform: rotate(-94deg); }
+}
+@keyframes hf-lunge-torso {
+  0%, 100% { transform: rotate(42deg); }
+  45%, 55% { transform: rotate(86deg); }
+}
+@keyframes hf-lunge-bthigh {
+  0%, 100% { transform: rotate(28deg); }
+  45%, 55% { transform: rotate(6deg); }
+}
+@keyframes hf-lunge-bshin {
+  0%, 100% { transform: rotate(-18deg); }
+  45%, 55% { transform: rotate(74deg); }
+}
+
+/* --------------------------------------------------------------------------
+   4. HINGE — Romanian hip hinge anchored at ankles
+   -------------------------------------------------------------------------- */
+.hf-hinge-shin {
+  animation: hf-hinge-shin 2.8s ease-in-out infinite;
+}
+.hf-hinge-thigh {
+  animation: hf-hinge-thigh 2.8s ease-in-out infinite;
+}
+.hf-hinge-torso {
+  animation: hf-hinge-torso 2.8s ease-in-out infinite;
+}
+.hf-hinge-arm {
+  animation: hf-hinge-arm 2.8s ease-in-out infinite;
+}
+
+@keyframes hf-hinge-shin {
+  0%, 100% { transform: rotate(1deg); }
+  45%, 55% { transform: rotate(10deg); }
+}
+@keyframes hf-hinge-thigh {
+  0%, 100% { transform: rotate(-2deg); }
+  45%, 55% { transform: rotate(-24deg); }
+}
+@keyframes hf-hinge-torso {
+  0%, 100% { transform: rotate(3deg); }
+  45%, 55% { transform: rotate(82deg); }
+}
+@keyframes hf-hinge-arm {
+  0%, 100% { transform: rotate(-2deg); }
+  45%, 55% { transform: rotate(-68deg); }
+}
+
+/* --------------------------------------------------------------------------
+   5. PULL — Bent-over athletic row
+   -------------------------------------------------------------------------- */
+.hf-pull-uarm {
+  animation: hf-pull-uarm 2.4s ease-in-out infinite;
+}
+.hf-pull-farm {
+  animation: hf-pull-farm 2.4s ease-in-out infinite;
+}
+.hf-pull-torso-breath {
+  animation: hf-pull-torso-breath 2.4s ease-in-out infinite;
+}
+
+@keyframes hf-pull-uarm {
+  0%, 100% { transform: rotate(-44deg); }
+  45%, 55% { transform: rotate(22deg); }
+}
+@keyframes hf-pull-farm {
+  0%, 100% { transform: rotate(-6deg); }
+  45%, 55% { transform: rotate(-88deg); }
+}
+@keyframes hf-pull-torso-breath {
+  0%, 100% { transform: rotate(52deg); }
+  50% { transform: rotate(49deg); }
+}
+
+/* --------------------------------------------------------------------------
+   6. CORE-PLANK — Forearm plank with slow quiet alternating knee drive
+   -------------------------------------------------------------------------- */
+.hf-plank-body {
+  animation: hf-plank-body 2.8s ease-in-out infinite;
+}
+.hf-plank-near-thigh {
+  animation: hf-plank-near-thigh 2.8s ease-in-out infinite;
+}
+.hf-plank-near-shin {
+  animation: hf-plank-near-shin 2.8s ease-in-out infinite;
+}
+
+@keyframes hf-plank-body {
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(2px, -1.5px); }
+}
+@keyframes hf-plank-near-thigh {
+  0%, 15%, 100% { transform: rotate(0deg); }
+  48%, 58% { transform: rotate(-52deg); }
+}
+@keyframes hf-plank-near-shin {
+  0%, 15%, 100% { transform: rotate(0deg); }
+  48%, 58% { transform: rotate(74deg); }
+}
+
+/* --------------------------------------------------------------------------
+   7. CORE-FLOOR — Supine Dead-Bug alternating opposite limbs
+   -------------------------------------------------------------------------- */
+.hf-core-narm {
+  animation: hf-core-narm 3s ease-in-out infinite;
+}
+.hf-core-farm {
+  animation: hf-core-farm 3s ease-in-out infinite;
+}
+.hf-core-nthigh {
+  animation: hf-core-nthigh 3s ease-in-out infinite;
+}
+.hf-core-nshin {
+  animation: hf-core-nshin 3s ease-in-out infinite;
+}
+.hf-core-fthigh {
+  animation: hf-core-fthigh 3s ease-in-out infinite;
+}
+.hf-core-fshin {
+  animation: hf-core-fshin 3s ease-in-out infinite;
+}
+
+@keyframes hf-core-narm {
+  0%, 45%, 100% { transform: rotate(0deg); }
+  70%, 80% { transform: rotate(-72deg); }
+}
+@keyframes hf-core-farm {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  20%, 30% { transform: rotate(-72deg); }
+}
+@keyframes hf-core-nthigh {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  20%, 30% { transform: rotate(62deg); }
+}
+@keyframes hf-core-nshin {
+  0%, 50%, 100% { transform: rotate(86deg); }
+  20%, 30% { transform: rotate(12deg); }
+}
+@keyframes hf-core-fthigh {
+  0%, 45%, 100% { transform: rotate(0deg); }
+  70%, 80% { transform: rotate(62deg); }
+}
+@keyframes hf-core-fshin {
+  0%, 45%, 100% { transform: rotate(86deg); }
+  70%, 80% { transform: rotate(12deg); }
+}
+
+/* --------------------------------------------------------------------------
+   8. CARDIO-LOW-IMPACT — Rhythmic quiet high-knee march (1 foot grounded)
+   -------------------------------------------------------------------------- */
+.hf-march-hip {
+  animation: hf-march-hip 1.9s ease-in-out infinite;
+}
+.hf-march-nthigh {
+  animation: hf-march-nthigh 1.9s ease-in-out infinite;
+}
+.hf-march-nshin {
+  animation: hf-march-nshin 1.9s ease-in-out infinite;
+}
+.hf-march-fthigh {
+  animation: hf-march-fthigh 1.9s ease-in-out infinite;
+}
+.hf-march-fshin {
+  animation: hf-march-fshin 1.9s ease-in-out infinite;
+}
+.hf-march-narm {
+  animation: hf-march-narm 1.9s ease-in-out infinite;
+}
+.hf-march-farm {
+  animation: hf-march-farm 1.9s ease-in-out infinite;
+}
+
+@keyframes hf-march-hip {
+  0%, 50%, 100% { transform: translateY(0px); }
+  25%, 75% { transform: translateY(-2.5px); }
+}
+@keyframes hf-march-nthigh {
+  0%, 100% { transform: rotate(6deg); }
+  25% { transform: rotate(-76deg); }
+  50% { transform: rotate(4deg); }
+  75% { transform: rotate(10deg); }
+}
+@keyframes hf-march-nshin {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(82deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(4deg); }
+}
+@keyframes hf-march-fthigh {
+  0%, 100% { transform: rotate(4deg); }
+  25% { transform: rotate(10deg); }
+  50% { transform: rotate(6deg); }
+  75% { transform: rotate(-76deg); }
+}
+@keyframes hf-march-fshin {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(4deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(82deg); }
+}
+@keyframes hf-march-narm {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(34deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(-38deg); }
+}
+@keyframes hf-march-farm {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-38deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(34deg); }
+}
+
+/* --------------------------------------------------------------------------
+   9. CARDIO-HIGH-IMPACT — Front-facing dynamic Jumping Jack
+   -------------------------------------------------------------------------- */
+.hf-jack-body {
+  animation: hf-jack-body 1.5s ease-in-out infinite;
+}
+.hf-jack-larm {
+  animation: hf-jack-larm 1.5s ease-in-out infinite;
+}
+.hf-jack-rarm {
+  animation: hf-jack-rarm 1.5s ease-in-out infinite;
+}
+.hf-jack-lleg {
+  animation: hf-jack-lleg 1.5s ease-in-out infinite;
+}
+.hf-jack-rleg {
+  animation: hf-jack-rleg 1.5s ease-in-out infinite;
+}
+.hf-jack-shadow {
+  animation: hf-jack-shadow 1.5s ease-in-out infinite;
+}
+
+@keyframes hf-jack-body {
+  0%, 100% { transform: translateY(0px); }
+  45%, 55% { transform: translateY(-9px); }
+}
+@keyframes hf-jack-larm {
+  0%, 100% { transform: rotate(8deg); }
+  45%, 55% { transform: rotate(148deg); }
+}
+@keyframes hf-jack-rarm {
+  0%, 100% { transform: rotate(-8deg); }
+  45%, 55% { transform: rotate(-148deg); }
+}
+@keyframes hf-jack-lleg {
+  0%, 100% { transform: rotate(4deg); }
+  45%, 55% { transform: rotate(24deg); }
+}
+@keyframes hf-jack-rleg {
+  0%, 100% { transform: rotate(-4deg); }
+  45%, 55% { transform: rotate(-24deg); }
+}
+@keyframes hf-jack-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.22; }
+  45%, 55% { transform: scaleX(1.38); opacity: 0.1; }
+}
+
+/* --------------------------------------------------------------------------
+   10. MOBILITY-NECK-SHOULDERS — Front-facing shoulder sweep & neck release
+   -------------------------------------------------------------------------- */
+.hf-mobsh-head {
+  animation: hf-mobsh-head 3.2s ease-in-out infinite;
+}
+.hf-mobsh-larm {
+  animation: hf-mobsh-larm 3.2s ease-in-out infinite;
+}
+.hf-mobsh-rarm {
+  animation: hf-mobsh-rarm 3.2s ease-in-out infinite;
+}
+
+@keyframes hf-mobsh-head {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(10deg); }
+}
+@keyframes hf-mobsh-larm {
+  0%, 100% { transform: rotate(14deg); }
+  45%, 55% { transform: rotate(134deg); }
+}
+@keyframes hf-mobsh-rarm {
+  0%, 100% { transform: rotate(-14deg); }
+  45%, 55% { transform: rotate(-134deg); }
+}
+
+/* --------------------------------------------------------------------------
+   11. MOBILITY-SPINE — Quadruped Cat-Cow thoracic wave on mat
+   -------------------------------------------------------------------------- */
+.hf-spine-mid {
+  animation: hf-spine-mid 3.2s ease-in-out infinite;
+}
+.hf-spine-chest {
+  animation: hf-spine-chest 3.2s ease-in-out infinite;
+}
+.hf-spine-head {
+  animation: hf-spine-head 3.2s ease-in-out infinite;
+}
+
+@keyframes hf-spine-mid {
+  0%, 100% { transform: translateY(-6px) rotate(-9deg); }
+  50% { transform: translateY(5px) rotate(9deg); }
+}
+@keyframes hf-spine-chest {
+  0%, 100% { transform: rotate(17deg); }
+  50% { transform: rotate(-16deg); }
+}
+@keyframes hf-spine-head {
+  0%, 100% { transform: rotate(24deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+/* --------------------------------------------------------------------------
+   12. MOBILITY-HIPS — Deep runner's hip opener & overhead reach
+   -------------------------------------------------------------------------- */
+.hf-hips-glide {
+  animation: hf-hips-glide 3.2s ease-in-out infinite;
+}
+.hf-hips-torso {
+  animation: hf-hips-torso 3.2s ease-in-out infinite;
+}
+.hf-hips-arm {
+  animation: hf-hips-arm 3.2s ease-in-out infinite;
+}
+
+@keyframes hf-hips-glide {
+  0%, 100% { transform: translate(0px, 0px); }
+  45%, 55% { transform: translate(11px, 4px); }
+}
+@keyframes hf-hips-torso {
+  0%, 100% { transform: rotate(16deg); }
+  45%, 55% { transform: rotate(2deg); }
+}
+@keyframes hf-hips-arm {
+  0%, 100% { transform: rotate(-18deg); }
+  45%, 55% { transform: rotate(-132deg); }
+}
+
+/* --------------------------------------------------------------------------
+   13. STRETCH-UPPER — Standing overhead side-bend stretch
+   -------------------------------------------------------------------------- */
+.hf-strup-torso {
+  animation: hf-strup-torso 3.4s ease-in-out infinite;
+}
+.hf-strup-rarm {
+  animation: hf-strup-rarm 3.4s ease-in-out infinite;
+}
+
+@keyframes hf-strup-torso {
+  0%, 100% { transform: rotate(-4deg); }
+  45%, 60% { transform: rotate(-24deg); }
+}
+@keyframes hf-strup-rarm {
+  0%, 100% { transform: rotate(-125deg); }
+  45%, 60% { transform: rotate(-162deg); }
+}
+
+/* --------------------------------------------------------------------------
+   14. STRETCH-LOWER — Seated hamstring forward fold on mat
+   -------------------------------------------------------------------------- */
+.hf-strlow-torso {
+  animation: hf-strlow-torso 3.4s ease-in-out infinite;
+}
+.hf-strlow-arm {
+  animation: hf-strlow-arm 3.4s ease-in-out infinite;
+}
+
+@keyframes hf-strlow-torso {
+  0%, 100% { transform: rotate(14deg); }
+  45%, 60% { transform: rotate(58deg); }
+}
+@keyframes hf-strlow-arm {
+  0%, 100% { transform: rotate(-44deg); }
+  45%, 60% { transform: rotate(-92deg); }
+}
+
+/* --------------------------------------------------------------------------
+   15. STRETCH-FULL — Child's Pose spinal decompression on mat
+   -------------------------------------------------------------------------- */
+.hf-strfull-torso {
+  animation: hf-strfull-torso 3.4s ease-in-out infinite;
+}
+.hf-strfull-arm {
+  animation: hf-strfull-arm 3.4s ease-in-out infinite;
+}
+
+@keyframes hf-strfull-torso {
+  0%, 100% { transform: translate(4px, -4px) rotate(60deg); }
+  45%, 60% { transform: translate(0px, 0px) rotate(74deg); }
+}
+@keyframes hf-strfull-arm {
+  0%, 100% { transform: rotate(-144deg); }
+  45%, 60% { transform: rotate(-162deg); }
+}
+
+/* Respect OS reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .hf-fig-joint,
+  .hf-fig-guide {
+    animation: none !important;
+  }
+}
