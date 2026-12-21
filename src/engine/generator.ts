@@ -55,9 +55,103 @@ const GOAL_CODES: Record<WorkoutGoal, string> = {
 
 const DORM_CONSTRAINTS: Constraint[] = ['no-jumps', 'quiet', 'small-space'];
 
+const MIN_DURATION_MINUTES = 5;
+const MAX_DURATION_MINUTES = 90;
+const DEFAULT_DURATION_MINUTES = 20;
+const MAX_ROUNDS = 8;
+
+const VALID_GOALS = new Set<string>(['warmup', 'endurance', 'strength', 'stretching']);
+const VALID_LEVELS = new Set<string>(['beginner', 'intermediate', 'advanced']);
+const VALID_EQUIPMENT = new Set<string>([
+  'none',
+  'mat',
+  'dumbbells',
+  'resistance-band',
+  'chair',
+  'water-bottles',
+]);
+const VALID_CONSTRAINTS = new Set<string>([
+  'no-jumps',
+  'quiet',
+  'small-space',
+  'knee-friendly',
+  'wrist-friendly',
+]);
+
+export function sanitizeConfig(raw: WorkoutConfig): WorkoutConfig {
+  const safe = raw && typeof raw === 'object' ? raw : ({} as Partial<WorkoutConfig>);
+
+  const goal: WorkoutGoal =
+    typeof safe.goal === 'string' && VALID_GOALS.has(safe.goal)
+      ? (safe.goal as WorkoutGoal)
+      : 'strength';
+
+  const level: FitnessLevel =
+    typeof safe.level === 'string' && VALID_LEVELS.has(safe.level)
+      ? (safe.level as FitnessLevel)
+      : 'intermediate';
+
+  const rawDuration = safe.durationMinutes;
+  const durationMinutes =
+    typeof rawDuration === 'number' && Number.isFinite(rawDuration)
+      ? Math.max(
+          MIN_DURATION_MINUTES,
+          Math.min(MAX_DURATION_MINUTES, Math.round(rawDuration)),
+        )
+      : DEFAULT_DURATION_MINUTES;
+
+  const rawEq = Array.isArray(safe.equipment) ? safe.equipment : [];
+  const filteredEq = Array.from(
+    new Set(
+      rawEq.filter(
+        (item): item is Equipment =>
+          typeof item === 'string' && VALID_EQUIPMENT.has(item),
+      ),
+    ),
+  );
+  const equipment: Equipment[] = filteredEq.length > 0 ? filteredEq : ['none'];
+
+  const rawConstraints = Array.isArray(safe.constraints) ? safe.constraints : [];
+  const constraints: Constraint[] = Array.from(
+    new Set(
+      rawConstraints.filter(
+        (item): item is Constraint =>
+          typeof item === 'string' && VALID_CONSTRAINTS.has(item),
+      ),
+    ),
+  );
+
+  const dormMode = Boolean(safe.dormMode);
+
+  return {
+    goal,
+    level,
+    durationMinutes,
+    equipment,
+    constraints,
+    dormMode,
+  };
+}
+
+function sanitizeSeed(seed?: number): number {
+  if (typeof seed !== 'number' || !Number.isFinite(seed)) {
+    return 1;
+  }
+  const truncated = Math.trunc(seed);
+  if (Math.abs(truncated) > 0x7fffffff) {
+    return hashString(String(truncated));
+  }
+  return truncated >>> 0;
+}
+
 export function getEffectiveConstraints(config: WorkoutConfig): Set<Constraint> {
-  const active = new Set<Constraint>(config.constraints);
-  if (config.dormMode) {
+  const rawConstraints = Array.isArray(config?.constraints) ? config.constraints : [];
+  const active = new Set<Constraint>(
+    rawConstraints.filter(
+      (c): c is Constraint => typeof c === 'string' && VALID_CONSTRAINTS.has(c),
+    ),
+  );
+  if (config?.dormMode) {
     for (const c of DORM_CONSTRAINTS) {
       active.add(c);
     }
@@ -66,7 +160,13 @@ export function getEffectiveConstraints(config: WorkoutConfig): Set<Constraint> 
 }
 
 export function getActiveEquipment(equipment: Equipment[]): Set<Equipment> {
-  return new Set(equipment.filter((item) => item !== 'none'));
+  if (!Array.isArray(equipment)) return new Set();
+  return new Set(
+    equipment.filter(
+      (item): item is Equipment =>
+        typeof item === 'string' && VALID_EQUIPMENT.has(item) && item !== 'none',
+    ),
+  );
 }
 
 export function matchesConstraints(
@@ -329,6 +429,8 @@ function pickExercises(
   const usedIds = new Set<string>();
   const remaining = [...scored];
 
+  const safeCount = Math.max(0, Math.min(remaining.length, Math.trunc(count)));
+
   // Guarantee at least one explicit gear exercise when available and prioritized
   if (prioritizeGear && activeGear.size > 0) {
     const gearCandidates = remaining.filter(({ ex }) =>
@@ -336,10 +438,10 @@ function pickExercises(
     );
     const targetGearCount = Math.min(
       gearCandidates.length,
-      Math.max(1, Math.ceil(count * 0.5)),
+      Math.max(1, Math.ceil(safeCount * 0.5)),
     );
 
-    for (let i = 0; i < targetGearCount && selected.length < count; i += 1) {
+    for (let i = 0; i < targetGearCount && selected.length < safeCount; i += 1) {
       const pick = gearCandidates[i];
       if (pick && !usedIds.has(pick.ex.id)) {
         selected.push(pick.ex);
@@ -348,8 +450,9 @@ function pickExercises(
     }
   }
 
-  // Fill remaining slots preferring diverse movement patterns
-  while (selected.length < count && usedIds.size < remaining.length) {
+  // Fill remaining slots preferring diverse movement patterns (strictly bounded loop)
+  for (let guard = 0; guard < remaining.length && selected.length < safeCount; guard += 1) {
+    if (usedIds.size >= remaining.length) break;
     const lastPattern: MovementPattern | null =
       selected.length > 0 ? selected[selected.length - 1].pattern : null;
     const usedPatterns = new Set(selected.map((s) => s.pattern));
@@ -382,7 +485,8 @@ function sequenceWithoutAdjacentPatterns(list: Exercise[]): Exercise[] {
   const remaining = [...list];
   const ordered: Exercise[] = [remaining.shift()!];
 
-  while (remaining.length > 0) {
+  const maxSteps = remaining.length;
+  for (let step = 0; step < maxSteps && remaining.length > 0; step += 1) {
     const prevPattern = ordered[ordered.length - 1].pattern;
     const nextIdx = remaining.findIndex((ex) => ex.pattern !== prevPattern);
     if (nextIdx !== -1) {
@@ -600,15 +704,19 @@ function buildStructuredBlock(
   startIndex: number,
   restCap?: number,
 ): WorkoutItem[] {
+  const safeRounds = Math.max(
+    1,
+    Math.min(MAX_ROUNDS, Number.isFinite(rounds) ? Math.trunc(rounds) : 1),
+  );
   const result: WorkoutItem[] = [];
   let idx = startIndex;
-  for (let r = 1; r <= rounds; r += 1) {
+  for (let r = 1; r <= safeRounds; r += 1) {
     for (const ex of exercises) {
       const rest =
         restCap !== undefined
           ? Math.min(ex.defaultRestSec[level], restCap)
           : ex.defaultRestSec[level];
-      result.push(makeItem(ex, phase, level, r, rounds, idx, undefined, rest));
+      result.push(makeItem(ex, phase, level, r, safeRounds, idx, undefined, rest));
       idx += 1;
     }
   }
@@ -616,13 +724,15 @@ function buildStructuredBlock(
 }
 
 export function generateWorkout(
-  config: WorkoutConfig,
+  rawConfig: WorkoutConfig,
   seed = 1,
 ): GeneratedWorkout {
+  const config = sanitizeConfig(rawConfig);
+  const safeSeed = sanitizeSeed(seed);
   const effectiveConstraints = getEffectiveConstraints(config);
-  const targetSec = Math.max(5, config.durationMinutes) * 60;
+  const targetSec = config.durationMinutes * 60;
   const sig = configSignature(config);
-  const combinedSeed = (hashString(sig) ^ Math.imul(seed + 101, 2654435761)) >>> 0;
+  const combinedSeed = (hashString(sig) ^ Math.imul(safeSeed + 101, 2654435761)) >>> 0;
   const rng = createRng(combinedSeed);
 
   const items: WorkoutItem[] = [];
@@ -635,7 +745,7 @@ export function generateWorkout(
     const rounds =
       desiredItems <= warmupPool.length
         ? 1
-        : Math.min(4, Math.max(2, Math.ceil(desiredItems / Math.min(warmupPool.length, 9))));
+        : Math.min(MAX_ROUNDS, Math.max(2, Math.ceil(desiredItems / Math.min(warmupPool.length, 9))));
     const uniqueCount = Math.max(
       3,
       Math.min(warmupPool.length, Math.round(desiredItems / rounds)),
@@ -682,7 +792,7 @@ export function generateWorkout(
       desiredStretchItems <= stretchPool.length
         ? 1
         : Math.min(
-            4,
+            MAX_ROUNDS,
             Math.max(2, Math.ceil(desiredStretchItems / Math.min(stretchPool.length, 9))),
           );
     const stretchUnique = Math.max(
@@ -760,7 +870,7 @@ export function generateWorkout(
       0,
     );
 
-    // 3. Main block (~68%, structured into 1..3 clean rounds — or 4 for 45m under strict filters)
+    // 3. Main block (~68%, structured into clean rounds bounded by MAX_ROUNDS)
     const mainBudget = Math.max(240, targetSec - warmupActual - cooldownActual);
     const avgMainSlot =
       mainPool.reduce(
@@ -781,10 +891,10 @@ export function generateWorkout(
     }
 
     // Ensure enough rounds if pool is tight for long durations
-    const maxUniquePerRound = Math.min(mainPool.length, 9);
+    const maxUniquePerRound = Math.max(1, Math.min(mainPool.length, 9));
     let rounds = preferredRounds;
     if (Math.ceil(desiredMainItems / rounds) > maxUniquePerRound) {
-      rounds = Math.min(4, Math.ceil(desiredMainItems / maxUniquePerRound));
+      rounds = Math.min(MAX_ROUNDS, Math.ceil(desiredMainItems / maxUniquePerRound));
     }
     const uniqueMainCount = Math.max(
       3,
@@ -793,7 +903,7 @@ export function generateWorkout(
     // Adjust rounds if uniqueMainCount * rounds is far from desiredMainItems
     rounds = Math.max(
       1,
-      Math.min(4, Math.round(desiredMainItems / uniqueMainCount)),
+      Math.min(MAX_ROUNDS, Math.round(desiredMainItems / uniqueMainCount)),
     );
 
     const chosenMain = pickExercises(mainPool, uniqueMainCount, config, rng, {
@@ -827,7 +937,7 @@ export function generateWorkout(
   const notes = buildCoachingNotes(config, effectiveConstraints);
 
   return recalculateWorkoutMetrics({
-    id: `${code}-${seed}-${combinedSeed.toString(36).slice(0, 5)}`,
+    id: `${code}-${safeSeed}-${combinedSeed.toString(36).slice(0, 5)}`,
     title,
     code,
     config: {
@@ -842,12 +952,16 @@ export function generateWorkout(
 
 export function getAlternativeExercises(
   exerciseId: string,
-  config: WorkoutConfig,
+  rawConfig: WorkoutConfig,
   excludeIds: string[] = [],
 ): Exercise[] {
+  const config = sanitizeConfig(rawConfig);
   const effectiveConstraints = getEffectiveConstraints(config);
   const activeGear = getActiveEquipment(config.equipment);
-  const excluded = new Set([exerciseId, ...excludeIds]);
+  const safeExclude = Array.isArray(excludeIds)
+    ? excludeIds.filter((id): id is string => typeof id === 'string')
+    : [];
+  const excluded = new Set([exerciseId, ...safeExclude]);
   const current = EXERCISES.find((ex) => ex.id === exerciseId);
 
   const disallowPassiveStretch =
@@ -888,11 +1002,15 @@ export function replaceWorkoutItem(
   instanceId: string,
   newExercise: Exercise,
 ): GeneratedWorkout {
+  if (!workout || !Array.isArray(workout.items) || !newExercise) {
+    return workout;
+  }
   const idx = workout.items.findIndex((item) => item.instanceId === instanceId);
   if (idx === -1) return workout;
 
   const isLast = idx === workout.items.length - 1;
-  const level = workout.config.level;
+  const safeConfig = sanitizeConfig(workout.config);
+  const level = safeConfig.level;
 
   const updatedItems = workout.items.map((item, i) => {
     if (i !== idx) return item;
@@ -909,13 +1027,14 @@ export function replaceWorkoutItem(
     id: workout.id,
     title: workout.title,
     code: workout.code,
-    config: workout.config,
+    config: safeConfig,
     items: updatedItems,
     notes: workout.notes,
   });
 }
 
-export function getMatchingExerciseCount(config: WorkoutConfig): number {
+export function getMatchingExerciseCount(rawConfig: WorkoutConfig): number {
+  const config = sanitizeConfig(rawConfig);
   const effectiveConstraints = getEffectiveConstraints(config);
   return EXERCISES.filter(
     (ex) =>

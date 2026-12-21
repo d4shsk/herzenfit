@@ -534,3 +534,99 @@ describe('Determinism, alternatives, and item replacement', () => {
     }
   });
 });
+
+describe('Security hardening & adversarial input resilience', () => {
+  it('safely clamps extreme and non-finite durationMinutes (-50, 0, NaN, Infinity, 999999)', () => {
+    const cases: Array<{ input: number; expectedClamped: number }> = [
+      { input: -50, expectedClamped: 5 },
+      { input: 0, expectedClamped: 5 },
+      { input: Number.NaN, expectedClamped: 20 },
+      { input: Number.POSITIVE_INFINITY, expectedClamped: 20 },
+      { input: Number.NEGATIVE_INFINITY, expectedClamped: 20 },
+      { input: 999999, expectedClamped: 90 },
+    ];
+
+    for (const { input, expectedClamped } of cases) {
+      const start = performance.now();
+      const workout = generateWorkout(
+        makeConfig({ durationMinutes: input }),
+        1,
+      );
+      const elapsedMs = performance.now() - start;
+
+      expect(elapsedMs).toBeLessThan(200);
+      expect(workout.config.durationMinutes).toBe(expectedClamped);
+      expect(workout.items.length).toBeGreaterThan(0);
+      expect(workout.items.length).toBeLessThanOrEqual(120);
+      expect(Number.isFinite(workout.totalDurationSec)).toBe(true);
+      expect(Number.isFinite(workout.estimatedKcal)).toBe(true);
+      expect(workout.totalDurationSec).toBeGreaterThan(0);
+      for (const item of workout.items) {
+        expect(item.totalRounds).toBeLessThanOrEqual(8);
+      }
+    }
+  });
+
+  it('safely falls back on tampered enums, prototype keys, non-arrays, and nullish configs', () => {
+    const tampered = {
+      goal: '__proto__',
+      level: 'constructor',
+      durationMinutes: '999999',
+      equipment: ['__proto__', 'toString', 'dumbbells', 123],
+      constraints: 'not-an-array',
+      dormMode: 'yes',
+    } as unknown as WorkoutConfig;
+
+    const workout = generateWorkout(tampered, 1);
+    expect(workout.config.goal).toBe('strength');
+    expect(workout.config.level).toBe('intermediate');
+    expect(workout.config.durationMinutes).toBe(20);
+    expect(workout.config.equipment).toEqual(['dumbbells']);
+    expect(workout.config.constraints).toEqual([]);
+    expect(workout.config.dormMode).toBe(true);
+    expect(workout.items.length).toBeGreaterThan(0);
+    expect(workout.code).toBe('HF-STR-20Q');
+
+    // Completely null / malformed objects must never throw
+    const fromNull = generateWorkout(null as unknown as WorkoutConfig, 1);
+    expect(fromNull.config.goal).toBe('strength');
+    expect(fromNull.config.level).toBe('intermediate');
+    expect(fromNull.config.durationMinutes).toBe(20);
+    expect(fromNull.items.length).toBeGreaterThan(0);
+
+    const alts = getAlternativeExercises(
+      'glute-bridge',
+      tampered,
+      null as unknown as string[],
+    );
+    expect(alts.length).toBeGreaterThan(0);
+
+    const count = getMatchingExerciseCount(tampered);
+    expect(count).toBeGreaterThan(0);
+  });
+
+  it('handles adversarial seeds (NaN, Infinity, negative, huge integers) cleanly and deterministically', () => {
+    const config = makeConfig({ goal: 'endurance', durationMinutes: 15 });
+    const badSeeds = [
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      -99999999999,
+      Number.MAX_SAFE_INTEGER,
+      1e30,
+    ];
+
+    for (const seed of badSeeds) {
+      const w1 = generateWorkout(config, seed);
+      const w2 = generateWorkout(config, seed);
+
+      expect(w1.items.length).toBeGreaterThan(0);
+      expect(w1.id).not.toContain('NaN');
+      expect(w1.id).not.toContain('Infinity');
+      expect(w1.items.map((i) => i.exercise.id)).toEqual(
+        w2.items.map((i) => i.exercise.id),
+      );
+      expect(w1.totalDurationSec).toBe(w2.totalDurationSec);
+    }
+  });
+});
