@@ -7,6 +7,7 @@ export type Equipment =
   | 'mat'
   | 'dumbbells'
   | 'resistance-band'
+  | 'chair'
   | 'water-bottles';
 
 export type Constraint =
