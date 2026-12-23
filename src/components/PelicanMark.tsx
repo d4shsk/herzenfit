@@ -20,7 +20,7 @@ export function PelicanMark({
   const width = Math.round(size * (79 / 91));
   return (
     <img
-      src="/herzen-logo.svg"
+      src={`${import.meta.env.BASE_URL}herzen-logo.svg`}
       alt={alt}
       width={width}
       height={size}

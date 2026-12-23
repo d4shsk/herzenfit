@@ -23,6 +23,7 @@ function injectProductionCsp(): Plugin {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [react(), injectProductionCsp()],
   build: {
     assetsInlineLimit: 0,
