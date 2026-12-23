@@ -112,7 +112,7 @@ describe('generateWorkout matrix across goals, levels, and durations', () => {
           );
           expect(workout.estimatedKcal).toBeGreaterThan(0);
           expect(workout.notes.length).toBeGreaterThanOrEqual(1);
-          expect(workout.code).toMatch(/^HF-(MOB|END|STR|FLX)-\d{2}/);
+          expect(workout.code).toMatch(/^ФК-(РАЗМ|ВЫН|СИЛА|ГИБК)-\d{2}/);
 
           // Target duration tolerance (±15%)
           expect(workout.totalDurationSec).toBeGreaterThanOrEqual(targetSec * 0.85);
@@ -219,7 +219,7 @@ describe('Dorm mode and joint constraints enforcement', () => {
         );
 
         expect(workout.items.length).toBeGreaterThan(0);
-        expect(workout.code).toContain('Q');
+        expect(workout.code).toContain('-Т');
         expect(workout.title).toContain('Тихий режим');
 
         for (const item of workout.items) {
@@ -585,7 +585,7 @@ describe('Security hardening & adversarial input resilience', () => {
     expect(workout.config.constraints).toEqual([]);
     expect(workout.config.dormMode).toBe(true);
     expect(workout.items.length).toBeGreaterThan(0);
-    expect(workout.code).toBe('HF-STR-20Q');
+    expect(workout.code).toBe('ФК-СИЛА-20-Т');
 
     // Completely null / malformed objects must never throw
     const fromNull = generateWorkout(null as unknown as WorkoutConfig, 1);

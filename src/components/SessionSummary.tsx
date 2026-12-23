@@ -86,7 +86,7 @@ export function SessionSummary({
             <div className="hf-summary__stamp-meta">
               <span className="hf-summary__eyebrow">
                 <CheckCircle2 size={14} aria-hidden="true" />
-                ПРОТОКОЛ ВЫПОЛНЕН
+                КОМПЛЕКС ВЫПОЛНЕН
               </span>
               <span className="hf-summary__heritage">
                 <span>HERZEN / FIT</span>
@@ -175,7 +175,7 @@ export function SessionSummary({
         {/* Phase breakdown strip */}
         {workout.phaseBreakdown.length > 0 && (
           <div className="hf-summary__phases">
-            <span className="hf-summary__phases-title">Структура протокола</span>
+            <span className="hf-summary__phases-title">Структура занятия</span>
             <div className="hf-summary__phases-list">
               {workout.phaseBreakdown.map((part) => (
                 <div

@@ -158,7 +158,7 @@ export function HistoryDrawer({
         {/* Summary metrics bar */}
         <div className="hf-drawer__metrics" aria-label="Сводка по журналу">
           <div className="hf-drawer__metric">
-            <span className="hf-drawer__metric-label">Сессий</span>
+            <span className="hf-drawer__metric-label">Занятий</span>
             <span className="hf-drawer__metric-value">{summaryStats.count}</span>
           </div>
           <div className="hf-drawer__metric">
@@ -180,7 +180,7 @@ export function HistoryDrawer({
               </div>
               <h3 className="hf-drawer__empty-title">Журнал пока пуст</h3>
               <p className="hf-drawer__empty-text">
-                После завершения первой тренировки здесь появится её протокол: дата,
+                После завершения первой тренировки здесь появится её запись: дата,
                 цель, длительность и режим. Данные хранятся только в вашем браузере.
               </p>
             </div>

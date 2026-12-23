@@ -36,7 +36,7 @@ const GOALS: {
     id: 'warmup',
     index: '01',
     label: 'Разминка',
-    description: 'Суставы, мобильность и мягкий разогрев',
+    description: 'Суставы, подвижность и мягкий разогрев',
   },
   {
     id: 'endurance',
@@ -48,13 +48,13 @@ const GOALS: {
     id: 'strength',
     index: '03',
     label: 'Сила',
-    description: 'Мышечная база, контроль и кор',
+    description: 'Мышечная база, контроль и мышцы туловища',
   },
   {
     id: 'stretching',
     index: '04',
     label: 'Растяжка',
-    description: 'Гибкость, снятие зажимов, дыхание',
+    description: 'Гибкость, снятие напряжения, дыхание',
   },
 ];
 
@@ -70,7 +70,7 @@ const EQUIPMENT_OPTIONS: { id: Equipment; label: string }[] = [
   { id: 'none', label: 'Без инвентаря' },
   { id: 'mat', label: 'Коврик' },
   { id: 'dumbbells', label: 'Гантели' },
-  { id: 'resistance-band', label: 'Резинка' },
+  { id: 'resistance-band', label: 'Эластичная лента' },
   { id: 'chair', label: 'Стул' },
   { id: 'water-bottles', label: 'Бутылки с водой' },
 ];
@@ -187,7 +187,7 @@ export function BuilderPanel({ config, onChange, matchingCount }: BuilderPanelPr
     <aside className="hf-builder" aria-label="Конструктор параметров тренировки">
       <div className="hf-builder-intro">
         <div className="hf-builder-eyebrow-row">
-          <span className="hf-eyebrow">НАСТРОЙКА ПРОТОКОЛА</span>
+          <span className="hf-eyebrow">НАСТРОЙКА КОМПЛЕКСА</span>
           <span className="hf-pool-counter" title="Количество упражнений в каталоге под выбранные фильтры">
             <span className="hf-pool-dot" aria-hidden="true" />
             <span>Подходит: {matchingCount} упр.</span>
@@ -195,7 +195,7 @@ export function BuilderPanel({ config, onChange, matchingCount }: BuilderPanelPr
         </div>
         <h1 className="hf-builder-title">Конструктор домашней тренировки</h1>
         <p className="hf-builder-lead">
-          Персональный план для комнаты или общежития. Протокол пересчитывается мгновенно под ваш инвентарь и ограничения.
+          Персональный план для комнаты или общежития. Комплекс пересчитывается мгновенно под ваш инвентарь и ограничения.
         </p>
       </div>
 

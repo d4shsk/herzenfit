@@ -32,16 +32,16 @@ export interface ProgramSheetProps {
 }
 
 const PHASE_META: Record<WorkoutPhase, { index: string; label: string; colorClass: string }> = {
-  warmup: { index: 'ФАЗА 01', label: 'Разминка', colorClass: 'phase-warmup' },
-  main: { index: 'ФАЗА 02', label: 'Основной блок', colorClass: 'phase-main' },
-  cooldown: { index: 'ФАЗА 03', label: 'Заминка', colorClass: 'phase-cooldown' },
+  warmup: { index: 'ФАЗА 01', label: 'Подготовительная часть', colorClass: 'phase-warmup' },
+  main: { index: 'ФАЗА 02', label: 'Основная часть', colorClass: 'phase-main' },
+  cooldown: { index: 'ФАЗА 03', label: 'Заключительная часть', colorClass: 'phase-cooldown' },
 };
 
 const EQUIPMENT_LABELS: Record<Equipment, string> = {
   none: 'Без инвентаря',
   mat: 'Коврик',
   dumbbells: 'Гантели',
-  'resistance-band': 'Резинка',
+  'resistance-band': 'Эластичная лента',
   chair: 'Стул',
   'water-bottles': 'Бутылки с водой',
 };
@@ -150,14 +150,19 @@ export function ProgramSheet({
   const totalPhaseDur = visiblePhases.reduce((sum, p) => sum + p.durationSec, 0) || 1;
 
   return (
-    <section className="hf-sheet" aria-label="Живой протокол тренировки">
+    <section className="hf-sheet" aria-label="Комплекс упражнений">
       {/* Editorial Protocol Header */}
       <div className="hf-sheet-header">
         <div className="hf-sheet-top-bar">
           <div className="hf-protocol-id-group">
-            <span className="hf-protocol-code">{workout.code}</span>
+            <span
+              className="hf-protocol-code"
+              title="Шифр комплекса: цель, длительность (мин) и ограничения (Т — тихий режим, К — колени, З — запястья)"
+            >
+              {workout.code}
+            </span>
             <span className="hf-vline" aria-hidden="true" />
-            <span className="hf-protocol-label">ЖИВОЙ ПРОТОКОЛ</span>
+            <span className="hf-protocol-label">КОМПЛЕКС УПРАЖНЕНИЙ</span>
           </div>
 
           {activeBadges.length > 0 && (
@@ -208,7 +213,7 @@ export function ProgramSheet({
             </span>
             <span className="hf-metric-value">
               {workout.items.length} упр.
-              {maxRounds > 1 && <span className="hf-metric-dim">, {maxRounds} р.</span>}
+              {maxRounds > 1 && <span className="hf-metric-dim">, {maxRounds} кр.</span>}
             </span>
           </div>
         </div>
@@ -315,7 +320,7 @@ export function ProgramSheet({
                     <li key={item.instanceId} className="hf-exercise-item-wrap">
                       {showRoundBanner && (
                         <div className="hf-round-divider">
-                          <span>РАУНД {item.roundIndex} ИЗ {item.totalRounds}</span>
+                          <span>КРУГ {item.roundIndex} ИЗ {item.totalRounds}</span>
                         </div>
                       )}
 
@@ -338,7 +343,7 @@ export function ProgramSheet({
                               <h4 className="hf-exercise-name">{item.exercise.name}</h4>
                               {item.totalRounds > 1 && (
                                 <span className="hf-round-pill">
-                                  Р{item.roundIndex}/{item.totalRounds}
+                                  К{item.roundIndex}/{item.totalRounds}
                                 </span>
                               )}
                             </div>
@@ -462,7 +467,7 @@ export function ProgramSheet({
 
                             {alternatives.length === 0 ? (
                               <div className="hf-replace-empty">
-                                Для текущих строгих ограничений все подходящие упражнения этой фазы уже включены в протокол.
+                                Для текущих строгих ограничений все подходящие упражнения этой фазы уже включены в комплекс.
                               </div>
                             ) : (
                               <div className="hf-replace-grid">

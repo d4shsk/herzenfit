@@ -28,7 +28,7 @@ export const LABEL_MAPS = {
     none: 'Без инвентаря',
     mat: 'Коврик',
     dumbbells: 'Гантели',
-    'resistance-band': 'Фитнес-резинка',
+    'resistance-band': 'Эластичная лента',
     chair: 'Стул',
     'water-bottles': 'Бутылки с водой',
   } as Record<Equipment, string>,
@@ -40,17 +40,17 @@ export const LABEL_MAPS = {
     'wrist-friendly': 'Без опоры на запястья',
   } as Record<Constraint, string>,
   phase: {
-    warmup: 'Разминка',
-    main: 'Основной блок',
-    cooldown: 'Заминка',
+    warmup: 'Подготовительная часть',
+    main: 'Основная часть',
+    cooldown: 'Заключительная часть',
   } as Record<WorkoutPhase, string>,
 } as const;
 
 const GOAL_CODES: Record<WorkoutGoal, string> = {
-  warmup: 'MOB',
-  endurance: 'END',
-  strength: 'STR',
-  stretching: 'FLX',
+  warmup: 'РАЗМ',
+  endurance: 'ВЫН',
+  strength: 'СИЛА',
+  stretching: 'ГИБК',
 };
 
 const DORM_CONSTRAINTS: Constraint[] = ['no-jumps', 'quiet', 'small-space'];
@@ -273,7 +273,7 @@ function computePhaseBreakdown(
     if (goal === 'stretching' && phase === 'cooldown') {
       label = 'Растяжка и восстановление';
     } else if (goal === 'warmup' && phase === 'warmup') {
-      label = 'Разминка и мобильность';
+      label = 'Разминка и суставная подвижность';
     }
     result.push({
       phase,
@@ -605,11 +605,11 @@ function buildProtocolCode(
     config.dormMode ||
     (effectiveConstraints.has('quiet') && effectiveConstraints.has('no-jumps'))
   ) {
-    suffix += 'Q';
+    suffix += 'Т';
   }
-  if (effectiveConstraints.has('knee-friendly')) suffix += 'K';
-  if (effectiveConstraints.has('wrist-friendly')) suffix += 'W';
-  return `HF-${goalCode}-${mins}${suffix}`;
+  if (effectiveConstraints.has('knee-friendly')) suffix += 'К';
+  if (effectiveConstraints.has('wrist-friendly')) suffix += 'З';
+  return suffix ? `ФК-${goalCode}-${mins}-${suffix}` : `ФК-${goalCode}-${mins}`;
 }
 
 function buildWorkoutTitle(config: WorkoutConfig): string {
@@ -617,7 +617,7 @@ function buildWorkoutTitle(config: WorkoutConfig): string {
     warmup: 'Суставная разминка',
     endurance: 'Кардио и выносливость',
     strength: 'Силовая база',
-    stretching: 'Мобильность и растяжка',
+    stretching: 'Подвижность и гибкость',
   };
 
   const base = baseByGoal[config.goal];
@@ -631,7 +631,7 @@ function buildWorkoutTitle(config: WorkoutConfig): string {
   if (activeGear.length === 1) {
     const gearSuffix: Record<Exclude<Equipment, 'none' | 'mat'>, string> = {
       dumbbells: 'С гантелями',
-      'resistance-band': 'С резинкой',
+      'resistance-band': 'С эластичной лентой',
       chair: 'Со стулом',
       'water-bottles': 'С бутылками',
     };
@@ -663,7 +663,7 @@ function buildCoachingNotes(
     );
   } else if (effectiveConstraints.has('wrist-friendly')) {
     notes.push(
-      'Без опоры на запястья: планки переведены на предплечья, упоры на ладони исключены.',
+      'Без опоры на запястья: упоры лёжа переведены на предплечья, упоры на ладони исключены.',
     );
   }
 

@@ -44,9 +44,15 @@ interface PlayerState {
 }
 
 const WORKOUT_PHASE_LABELS: Record<WorkoutPhase, string> = {
-  warmup: 'Разминка',
-  main: 'Основной блок',
-  cooldown: 'Заминка',
+  warmup: 'Подготовительная часть',
+  main: 'Основная часть',
+  cooldown: 'Заключительная часть',
+};
+
+const WORKOUT_PHASE_SHORT_LABELS: Record<WorkoutPhase, string> = {
+  warmup: 'Подготовительная',
+  main: 'Основная',
+  cooldown: 'Заключительная',
 };
 
 const TIMER_PHASE_LABELS: Record<Exclude<PlayerPhase, 'finished'>, string> = {
@@ -653,7 +659,7 @@ export function WorkoutPlayer({
       >
         <div className="hf-player__empty">
           <PelicanMark size={40} />
-          <h2>В этом протоколе нет упражнений</h2>
+          <h2>В этом комплексе нет упражнений</h2>
           <p>Измените параметры в конструкторе и попробуйте снова.</p>
           <button
             type="button"
@@ -708,14 +714,14 @@ export function WorkoutPlayer({
 
   const ringSubLabel =
     activePhase === 'ready'
-      ? WORKOUT_PHASE_LABELS[currentItem?.phase ?? 'main'].toUpperCase()
+      ? WORKOUT_PHASE_SHORT_LABELS[currentItem?.phase ?? 'main'].toUpperCase()
       : activePhase === 'rest'
         ? nextItem
           ? 'ДАЛЕЕ'
           : 'ЗАВЕРШЕНИЕ'
         : currentItem && currentItem.totalRounds > 1
-          ? `РАУНД ${currentItem.roundIndex}/${currentItem.totalRounds}`
-          : WORKOUT_PHASE_LABELS[currentItem?.phase ?? 'main'].toUpperCase();
+          ? `КРУГ ${currentItem.roundIndex}/${currentItem.totalRounds}`
+          : WORKOUT_PHASE_SHORT_LABELS[currentItem?.phase ?? 'main'].toUpperCase();
 
   const ringCounterLabel =
     activePhase === 'rest' && nextItem
@@ -993,7 +999,7 @@ export function WorkoutPlayer({
 
             <div className="hf-player__shortcuts" aria-hidden="true">
               <span>
-                <kbd>Space</kbd> {activePhase === 'ready' ? 'старт' : 'пауза'}
+                <kbd>Пробел</kbd> {activePhase === 'ready' ? 'старт' : 'пауза'}
               </span>
               <span>
                 <kbd>←</kbd> <kbd>→</kbd> переход
@@ -1041,7 +1047,7 @@ export function WorkoutPlayer({
                               aria-hidden="true"
                             />
                             <span>
-                              РАУНД {displayedItem.roundIndex} ИЗ{' '}
+                              КРУГ {displayedItem.roundIndex} ИЗ{' '}
                               {displayedItem.totalRounds}
                             </span>
                           </>
@@ -1170,7 +1176,7 @@ export function WorkoutPlayer({
           {/* Upcoming Session Queue Panel */}
           <section className="hf-player__queue" aria-label="Очередь упражнений">
             <header className="hf-player__queue-header">
-              <h2 className="hf-player__section-label">Маршрут протокола</h2>
+              <h2 className="hf-player__section-label">План занятия</h2>
               <span className="hf-player__queue-count">
                 Осталось: {Math.max(0, totalExercises - state.currentIndex)} из{' '}
                 {totalExercises}
@@ -1221,7 +1227,7 @@ export function WorkoutPlayer({
                                 className="hf-inline-divider"
                                 aria-hidden="true"
                               />
-                              <span>Раунд {item.roundIndex}</span>
+                              <span>Круг {item.roundIndex}</span>
                             </>
                           )}
                           {isNext && (

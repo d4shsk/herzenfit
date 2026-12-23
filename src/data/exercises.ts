@@ -2,11 +2,11 @@ import type { Exercise } from '../types/workout';
 
 export const EXERCISES: Exercise[] = [
   // =========================================================================
-  // 01. РАЗМИНКА И СУСТАВНАЯ МОБИЛЬНОСТЬ (WARMUP / MOBILITY) — 12 упражнений
+  // 01. ПОДГОТОВИТЕЛЬНАЯ ЧАСТЬ И СУСТАВНАЯ ПОДВИЖНОСТЬ (WARMUP / MOBILITY) — 12 упражнений
   // =========================================================================
   {
     id: 'neck-shoulder-circles',
-    name: 'Мобилизация шеи и плечевого пояса',
+    name: 'Разминка шеи и плечевого пояса',
     subtitle: 'Шея, трапеции, плечевые суставы',
     goals: ['warmup', 'stretching', 'strength', 'endurance'],
     phases: ['warmup'],
@@ -124,7 +124,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'cat-cow-standing',
-    name: '«Кошка-корова» стоя с опорой на бёдра',
+    name: 'Прогибание и округление спины стоя с опорой на бёдра',
     subtitle: 'Позвоночник, поясница, грудной отдел',
     goals: ['warmup', 'stretching', 'strength', 'endurance'],
     phases: ['warmup'],
@@ -158,12 +158,12 @@ export const EXERCISES: Exercise[] = [
       'Залом в шее при прогибе вместо вытяжения вперёд.',
       'Перенос всего веса на колени вместо опоры выше коленного сустава.',
     ],
-    modification: 'Идеальная замена напольной «кошке», если нет коврика или чувствительны запястья и колени.',
+    modification: 'Удобная замена напольному прогибанию спины, если нет коврика или чувствительны запястья и колени.',
     intensity: 1,
   },
   {
     id: 'hip-circles-mobility',
-    name: 'Круговые вращения тазом и раскрытие бёдер',
+    name: 'Круговые вращения тазом и тазобедренными суставами',
     subtitle: 'Тазобедренные суставы, поясница, таз',
     goals: ['warmup', 'stretching', 'strength', 'endurance'],
     phases: ['warmup'],
@@ -274,12 +274,12 @@ export const EXERCISES: Exercise[] = [
       'Слишком жёсткое давление на сустав через боль.',
       'Поджатые вверх плечи во время вращений.',
     ],
-    modification: 'Обязательно делайте этот блок перед отжиманиями или после долгого конспектирования.',
+    modification: 'Обязательно выполняйте это упражнение перед упорами лёжа или после долгого конспектирования.',
     intensity: 1,
   },
   {
     id: 'march-arm-drive',
-    name: 'Энергичный марш на месте с работой рук',
+    name: 'Ходьба на месте с активной работой рук',
     subtitle: 'Пульс, координация, сгибатели бедра',
     goals: ['warmup', 'endurance'],
     phases: ['warmup', 'main'],
@@ -293,7 +293,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'cardio-low-impact',
-    targetMuscles: ['Сгибатели бедра', 'Кор', 'Плечевой пояс', 'Сердечно-сосудистая система'],
+    targetMuscles: ['Сгибатели бедра', 'Мышцы туловища', 'Плечевой пояс', 'Сердечно-сосудистая система'],
     defaultWorkSec: { beginner: 40, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 15, intermediate: 15, advanced: 10 },
     recommendedReps: {
@@ -318,7 +318,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'torso-rotations-reach',
-    name: 'Диагональные повороты корпуса с вытяжением',
+    name: 'Повороты туловища с вытяжением рук',
     subtitle: 'Косые мышцы, грудной отдел, координация',
     goals: ['warmup', 'endurance', 'stretching'],
     phases: ['warmup'],
@@ -357,7 +357,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'good-morning-warmup',
-    name: 'Наклоны «Доброе утро» без веса',
+    name: 'Наклоны туловища вперёд с прямой спиной',
     subtitle: 'Задняя поверхность бедра, ягодицы, спина',
     goals: ['warmup', 'strength'],
     phases: ['warmup'],
@@ -396,8 +396,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'cat-cow-mat',
-    name: '«Кошка-корова» в упоре на коврике',
-    subtitle: 'Мобильность позвоночника, лопатки, кор',
+    name: 'Прогибание и округление спины в упоре на коленях',
+    subtitle: 'Подвижность позвоночника, лопатки, мышцы туловища',
     goals: ['warmup', 'stretching'],
     phases: ['warmup', 'cooldown'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -411,7 +411,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: true,
     },
     pattern: 'mobility-spine',
-    targetMuscles: ['Позвоночник', 'Мышцы кора', 'Лопаточный пояс'],
+    targetMuscles: ['Позвоночник', 'Мышцы туловища', 'Лопаточный пояс'],
     defaultWorkSec: { beginner: 40, intermediate: 45, advanced: 45 },
     defaultRestSec: { beginner: 10, intermediate: 10, advanced: 10 },
     recommendedReps: {
@@ -450,7 +450,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'cardio-high-impact',
-    targetMuscles: ['Квадрицепсы', 'Икроножные', 'Сгибатели бедра', 'Кор'],
+    targetMuscles: ['Квадрицепсы', 'Икроножные', 'Сгибатели бедра', 'Мышцы туловища'],
     defaultWorkSec: { beginner: 25, intermediate: 35, advanced: 45 },
     defaultRestSec: { beginner: 20, intermediate: 20, advanced: 15 },
     recommendedReps: {
@@ -479,8 +479,8 @@ export const EXERCISES: Exercise[] = [
   // =========================================================================
   {
     id: 'shadow-boxing',
-    name: 'Бой с тенью в высоком темпе',
-    subtitle: 'Кардио без прыжков, плечи, кор',
+    name: 'Имитация прямых ударов руками в темпе',
+    subtitle: 'Аэробная нагрузка без прыжков, плечи, мышцы туловища',
     goals: ['endurance', 'warmup'],
     phases: ['main', 'warmup'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -493,7 +493,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'cardio-low-impact',
-    targetMuscles: ['Дельтовидные', 'Косые мышцы', 'Спина', 'Кардиосистема'],
+    targetMuscles: ['Дельтовидные', 'Косые мышцы', 'Спина', 'Сердечно-сосудистая система'],
     defaultWorkSec: { beginner: 35, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 20, intermediate: 15, advanced: 15 },
     recommendedReps: {
@@ -518,7 +518,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'step-jacks',
-    name: 'Тихий «Джек» с приставным шагом',
+    name: 'Приставные шаги с подъёмом рук через стороны',
     subtitle: 'Низкоударное кардио, плечи, ноги',
     goals: ['endurance', 'warmup'],
     phases: ['main', 'warmup'],
@@ -532,7 +532,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'cardio-low-impact',
-    targetMuscles: ['Плечи', 'Отводящие мышцы бедра', 'Икроножные', 'Кардиосистема'],
+    targetMuscles: ['Плечи', 'Отводящие мышцы бедра', 'Икроножные', 'Сердечно-сосудистая система'],
     defaultWorkSec: { beginner: 35, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 20, intermediate: 15, advanced: 15 },
     recommendedReps: {
@@ -545,20 +545,20 @@ export const EXERCISES: Exercise[] = [
       'Исходное положение — стопы вместе, руки вдоль корпуса.',
       'Сделайте быстрый мягкий шаг правой ногой в сторону и одновременно поднимите прямые руки через стороны вверх.',
       'Верните стопу в центр, опуская руки вниз, и сразу повторите шаг влево.',
-      'Сохраняйте лёгкий наклон корпуса и постоянную работу мышц кора.',
+      'Сохраняйте лёгкий наклон корпуса и постоянную работу мышц туловища.',
     ],
     breathing: 'Вдох на подъёме рук, выдох на возврате в центр.',
     commonMistakes: [
       'Вялая работа рук вместо полной амплитуды над головой.',
       'Громкий шаг пяткой в пол.',
     ],
-    modification: 'Отличная тихая альтернатива прыжкам «Джек» — можно выполнять даже в ночное время в общежитии.',
+    modification: 'Тихая альтернатива прыжкам ноги врозь — руки вверх: можно выполнять даже вечером в общежитии.',
     intensity: 2,
   },
   {
     id: 'standing-knee-to-elbow',
-    name: 'Скручивания стоя: колено к противоположному локтю',
-    subtitle: 'Кор, косые мышцы, тихое кардио',
+    name: 'Подъём колена к противоположному локтю стоя',
+    subtitle: 'Мышцы туловища, косые мышцы, аэробная нагрузка',
     goals: ['endurance', 'warmup'],
     phases: ['main', 'warmup'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -596,8 +596,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'fast-punches-uppercut',
-    name: 'Скоростная серия апперкотов и кроссов',
-    subtitle: 'Плечевой пояс, кор, выносливость',
+    name: 'Темповые движения руками вперёд и вверх',
+    subtitle: 'Плечевой пояс, мышцы туловища, выносливость',
     goals: ['endurance'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -621,14 +621,14 @@ export const EXERCISES: Exercise[] = [
     tempo: 'Взрывной ритм без ударной нагрузки на пол',
     technique: [
       'Примите широкую устойчивую стойку, колени чуть согнуты, таз стабилен.',
-      'Выполните 4 быстрых апперкота снизу вверх на уровне груди, затем 4 прямых удара вперёд.',
+      'Выполните 4 быстрых движения руками снизу вверх на уровне груди, затем 4 прямых движения вперёд.',
       'Подключайте лёгкое вращение корпуса, удерживая пресс жёстким.',
       'Не бросайте кулаки вниз — каждый удар возвращайте к линии подбородка.',
     ],
     breathing: 'Короткие ритмичные выдохи на серии ударов.',
     commonMistakes: [
-      'Чрезмерный прогиб в пояснице при апперкотах.',
-      'Расслабленный кор и «разболтанные» плечи.',
+      'Чрезмерный прогиб в пояснице при движениях руками снизу вверх.',
+      'Расслабленные мышцы туловища и неконтролируемые движения плеч.',
     ],
     modification: 'Можно взять в руки лёгкие гантели или бутылки по 0,5 л для усиления работы плеч.',
     intensity: 2,
@@ -636,7 +636,7 @@ export const EXERCISES: Exercise[] = [
   {
     id: 'low-impact-skier-swings',
     name: 'Имитация лыжного хода без прыжка',
-    subtitle: 'Задняя цепь, кардио, выносливость',
+    subtitle: 'Задняя поверхность тела, аэробная нагрузка, выносливость',
     goals: ['endurance', 'strength'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -713,7 +713,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'quiet-squat-to-reach',
-    name: 'Приседание с вытяжением вверх на носки',
+    name: 'Приседание с подъёмом на носки и руками вверх',
     subtitle: 'Ноги, ягодицы, низкоударное кардио',
     goals: ['endurance', 'strength'],
     phases: ['main'],
@@ -742,18 +742,18 @@ export const EXERCISES: Exercise[] = [
       'Энергично поднимитесь вверх, вытягивая руки над головой и переходя на носки без отрыва прыжком.',
       'Мягко опустите пятки и сразу уходите в следующее повторение.',
     ],
-    breathing: 'Вдох в приседе, мощный выдох на подъёме.',
+    breathing: 'Вдох при приседании, мощный выдох на подъёме.',
     commonMistakes: [
       'Завал коленей внутрь при вставании.',
-      'Отрыв пяток от пола в нижней точке приседа.',
+      'Отрыв пяток от пола в нижней точке приседания.',
     ],
-    modification: 'Тихая альтернатива выпрыгиваниям из приседа — сохраняет взрывной импульс без шума.',
+    modification: 'Тихая альтернатива выпрыгиваниям из приседания — сохраняет взрывной импульс без шума.',
     intensity: 2,
   },
   {
     id: 'mountain-climbers-slow',
-    name: 'Контролируемый «Скалолаз» без шума',
-    subtitle: 'Кор, плечи, выносливость',
+    name: 'Попеременное подтягивание коленей к груди в упоре лёжа',
+    subtitle: 'Мышцы туловища, плечи, выносливость',
     goals: ['endurance', 'strength'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -784,7 +784,7 @@ export const EXERCISES: Exercise[] = [
     ],
     breathing: 'Короткий выдох на каждое подтягивание колена, вдох на смене.',
     commonMistakes: [
-      'Высоко задранный таз («домик») или провал в пояснице.',
+      'Слишком высоко поднятый таз или прогиб в пояснице.',
       'Уход плеч далеко назад за линию запястий.',
     ],
     modification: 'Для снижения нагрузки на кисти и плечи поставьте ладони на край устойчивого стула или кровати.',
@@ -792,7 +792,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'chair-step-ups-tempo',
-    name: 'Темповые зашагивания на устойчивый стул',
+    name: 'Зашагивания на устойчивый стул в темпе',
     subtitle: 'Ноги, ягодицы, кардио-выносливость',
     goals: ['endurance', 'strength'],
     phases: ['main'],
@@ -831,7 +831,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'jumping-jacks',
-    name: 'Прыжки «Джек» (Jumping Jacks)',
+    name: 'Прыжки ноги врозь — руки вверх',
     subtitle: 'Классическое кардио, все тело',
     goals: ['endurance', 'warmup'],
     phases: ['main', 'warmup'],
@@ -845,7 +845,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'cardio-high-impact',
-    targetMuscles: ['Икроножные', 'Плечи', 'Бёдра', 'Кардиосистема'],
+    targetMuscles: ['Икроножные', 'Плечи', 'Бёдра', 'Сердечно-сосудистая система'],
     defaultWorkSec: { beginner: 30, intermediate: 40, advanced: 50 },
     defaultRestSec: { beginner: 20, intermediate: 15, advanced: 15 },
     recommendedReps: {
@@ -865,12 +865,12 @@ export const EXERCISES: Exercise[] = [
       'Жёсткое приземление на прямые ноги и пятки.',
       'Завал коленей внутрь при широкой постановке.',
     ],
-    modification: 'Если тренируетесь в общежитии, переключитесь на «Тихий Джек» с приставным шагом.',
+    modification: 'Если тренируетесь в общежитии, замените на приставные шаги с подъёмом рук через стороны.',
     intensity: 3,
   },
   {
     id: 'burpees-classic',
-    name: 'Классические бёрпи с выпрыгиванием',
+    name: 'Упор присев — упор лёжа — выпрыгивание вверх',
     subtitle: 'Высокоинтенсивное кардио, все тело',
     goals: ['endurance', 'strength'],
     phases: ['main'],
@@ -884,7 +884,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: true,
     },
     pattern: 'cardio-high-impact',
-    targetMuscles: ['Все тело', 'Ноги', 'Грудные', 'Кор', 'Кардиосистема'],
+    targetMuscles: ['Все тело', 'Ноги', 'Грудные', 'Мышцы туловища', 'Сердечно-сосудистая система'],
     defaultWorkSec: { beginner: 25, intermediate: 35, advanced: 45 },
     defaultRestSec: { beginner: 25, intermediate: 20, advanced: 20 },
     recommendedReps: {
@@ -894,22 +894,22 @@ export const EXERCISES: Exercise[] = [
     },
     tempo: 'Интенсивный интервальный темп',
     technique: [
-      'Из положения стоя опуститесь в присед и поставьте ладони на пол перед стопами.',
-      'Прыжком отбросьте ноги назад в чёткую планку, удерживая пресс напряжённым.',
+      'Из положения стоя опуститесь в упор присев и поставьте ладони на пол перед стопами.',
+      'Прыжком переведите ноги назад в чёткий упор лёжа, удерживая пресс напряжённым.',
       'Прыжком подтяните стопы обратно к ладоням на полную стопу.',
       'Выпрямитесь и выполните вертикальный прыжок вверх с руками над головой.',
     ],
-    breathing: 'Выдох при выходе из приседа и выпрыгивании, вдох при уходе в планку.',
+    breathing: 'Выдох при выпрыгивании вверх, вдох при переходе в упор лёжа.',
     commonMistakes: [
-      'Провал поясницы в нижней точке планки.',
+      'Прогиб поясницы в положении упора лёжа.',
       'Приземление на носки с завалом коленей вперёд.',
     ],
-    modification: 'Упрощение: шаг в планку и обратно вместо прыжка, выход вверх на носки.',
+    modification: 'Упрощение: переход в упор лёжа и обратно шагом вместо прыжка, подъём вверх на носки.',
     intensity: 3,
   },
   {
     id: 'jump-lunges',
-    name: 'Разножка в прыжке',
+    name: 'Прыжки со сменой ног в выпаде',
     subtitle: 'Взрывная сила ног, выносливость, баланс',
     goals: ['endurance', 'strength'],
     phases: ['main'],
@@ -923,7 +923,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'cardio-high-impact',
-    targetMuscles: ['Квадрицепсы', 'Ягодичные', 'Икроножные', 'Кор'],
+    targetMuscles: ['Квадрицепсы', 'Ягодичные', 'Икроножные', 'Мышцы туловища'],
     defaultWorkSec: { beginner: 25, intermediate: 35, advanced: 45 },
     defaultRestSec: { beginner: 25, intermediate: 20, advanced: 15 },
     recommendedReps: {
@@ -948,7 +948,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'skater-hops',
-    name: 'Конькобежные прыжки из стороны в сторону',
+    name: 'Прыжки из стороны в сторону (имитация конькобежного хода)',
     subtitle: 'Латеральное кардио, ягодицы, ловкость',
     goals: ['endurance'],
     phases: ['main'],
@@ -962,7 +962,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'cardio-high-impact',
-    targetMuscles: ['Средняя ягодичная', 'Квадрицепсы', 'Икроножные', 'Кор'],
+    targetMuscles: ['Средняя ягодичная', 'Квадрицепсы', 'Икроножные', 'Мышцы туловища'],
     defaultWorkSec: { beginner: 30, intermediate: 40, advanced: 45 },
     defaultRestSec: { beginner: 20, intermediate: 20, advanced: 15 },
     recommendedReps: {
@@ -987,7 +987,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'squat-jumps',
-    name: 'Выпрыгивания из приседа',
+    name: 'Выпрыгивания из приседания',
     subtitle: 'Плиометрика, ноги, ягодицы',
     goals: ['endurance', 'strength'],
     phases: ['main'],
@@ -1013,9 +1013,9 @@ export const EXERCISES: Exercise[] = [
     technique: [
       'Выполните приседание до параллели бёдер с полом, отводя руки слегка назад.',
       'Мощно выпрямите ноги и выпрыгните вертикально вверх, вынося руки вперёд.',
-      'Приземлитесь сначала на носки, перекатитесь на всю стопу и плавно уйдите в следующий присед.',
+      'Приземлитесь сначала на носки, перекатитесь на всю стопу и плавно перейдите в следующее приседание.',
     ],
-    breathing: 'Вдох в приседе, взрывной выдох в прыжке.',
+    breathing: 'Вдох в приседании, мощный выдох в прыжке.',
     commonMistakes: [
       'Приземление на выпрямленные жёсткие колени.',
       'Сведение коленей к центру при отталкивании.',
@@ -1029,8 +1029,8 @@ export const EXERCISES: Exercise[] = [
   // =========================================================================
   {
     id: 'glute-bridge',
-    name: 'Ягодичный мостик на полу',
-    subtitle: 'Ягодицы, задняя поверхность бедра, кор',
+    name: 'Подъём таза лёжа на спине',
+    subtitle: 'Ягодицы, задняя поверхность бедра, мышцы туловища',
     goals: ['strength', 'endurance'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -1069,8 +1069,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'single-leg-glute-bridge',
-    name: 'Ягодичный мостик на одной ноге',
-    subtitle: 'Ягодицы, стабилизаторы таза, задняя цепь',
+    name: 'Подъём таза лёжа на спине с опорой на одну ногу',
+    subtitle: 'Ягодицы, стабилизаторы таза, задняя поверхность бедра',
     goals: ['strength'],
     phases: ['main'],
     levels: ['intermediate', 'advanced'],
@@ -1084,7 +1084,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'hinge',
-    targetMuscles: ['Большая и средняя ягодичные', 'Бицепс бедра', 'Кор'],
+    targetMuscles: ['Большая и средняя ягодичные', 'Бицепс бедра', 'Мышцы туловища'],
     defaultWorkSec: { beginner: 35, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 20, intermediate: 20, advanced: 15 },
     recommendedReps: {
@@ -1109,8 +1109,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'forearm-plank',
-    name: 'Планка на предплечьях',
-    subtitle: 'Глубокий кор, плечи, ягодицы',
+    name: 'Упор лёжа на предплечьях',
+    subtitle: 'Глубокие мышцы туловища, плечи, ягодицы',
     goals: ['strength', 'endurance'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -1149,7 +1149,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'dead-bug',
-    name: '«Мёртвый жук» для глубокого кора',
+    name: 'Попеременное выпрямление рук и ног лёжа на спине',
     subtitle: 'Пресс, контроль поясницы, координация',
     goals: ['strength', 'endurance'],
     phases: ['main'],
@@ -1182,14 +1182,14 @@ export const EXERCISES: Exercise[] = [
     breathing: 'Длинный выдох на вытяжении руки и ноги, вдох на возврате.',
     commonMistakes: [
       'Отрыв поясницы от пола в нижней точке опускания ноги.',
-      'Слишком быстрый темп, снимающий нагрузку с глубоких мышц кора.',
+      'Слишком быстрый темп, снимающий нагрузку с глубоких мышц туловища.',
     ],
     modification: 'Если поясница отрывается, опускайте выпрямляемую ногу под углом 45°, а не к самому полу.',
     intensity: 2,
   },
   {
     id: 'superman-back-extension',
-    name: '«Лодочка» для укрепления спины и осанки',
+    name: 'Прогибание лёжа на животе («Лодочка»)',
     subtitle: 'Разгибатели спины, ягодицы, осанка',
     goals: ['strength'],
     phases: ['main'],
@@ -1229,7 +1229,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'prone-swimmers',
-    name: '«Пловец» лёжа для плеч и верхней спины',
+    name: 'Попеременные движения руками и ногами лёжа на животе',
     subtitle: 'Осанка, лопатки, задние дельты',
     goals: ['strength', 'warmup'],
     phases: ['main', 'warmup'],
@@ -1268,7 +1268,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'side-plank-forearm',
-    name: 'Боковая планка на предплечье',
+    name: 'Боковой упор лёжа на предплечье',
     subtitle: 'Косые мышцы, стабилизаторы корпуса, плечо',
     goals: ['strength'],
     phases: ['main'],
@@ -1308,8 +1308,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'bodyweight-squat',
-    name: 'Классические приседания с контролем темпа',
-    subtitle: 'Квадрицепсы, ягодицы, кор',
+    name: 'Приседания в подконтрольном темпе',
+    subtitle: 'Квадрицепсы, ягодицы, мышцы туловища',
     goals: ['strength', 'endurance'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -1322,7 +1322,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'squat',
-    targetMuscles: ['Квадрицепсы', 'Большая ягодичная', 'Приводящие', 'Кор'],
+    targetMuscles: ['Квадрицепсы', 'Большая ягодичная', 'Приводящие', 'Мышцы туловища'],
     defaultWorkSec: { beginner: 40, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 20, intermediate: 20, advanced: 15 },
     recommendedReps: {
@@ -1386,8 +1386,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'pushups-classic',
-    name: 'Отжимания от пола с контролем локтей',
-    subtitle: 'Грудные, плечи, трицепсы, кор',
+    name: 'Сгибание и разгибание рук в упоре лёжа',
+    subtitle: 'Грудные, плечи, трицепсы, мышцы туловища',
     goals: ['strength'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -1401,7 +1401,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: true,
     },
     pattern: 'push',
-    targetMuscles: ['Большие грудные', 'Передние дельты', 'Трицепсы', 'Кор'],
+    targetMuscles: ['Большие грудные', 'Передние дельты', 'Трицепсы', 'Мышцы туловища'],
     defaultWorkSec: { beginner: 35, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 25, intermediate: 20, advanced: 15 },
     recommendedReps: {
@@ -1411,7 +1411,7 @@ export const EXERCISES: Exercise[] = [
     },
     tempo: '2-1-1 контроль',
     technique: [
-      'Поставьте ладони чуть шире плеч, пальцы слегка развёрнуты наружу, корпус в жёсткой линии планки.',
+      'Поставьте ладони чуть шире плеч, пальцы слегка развёрнуты наружу, тело вытянуто в прямую линию упора лёжа.',
       'Опускайтесь вниз, уводя локти под углом около 45° к корпусу (не разводите их в стороны под 90°).',
       'Коснитесь грудью уровня воображаемой линии между ладонями, сохраняя напряжённый пресс.',
       'На выдохе выжмите себя вверх, полностью выпрямляя руки.',
@@ -1421,12 +1421,12 @@ export const EXERCISES: Exercise[] = [
       'Провисание таза и поясницы раньше груди.',
       'Разведение локтей в стороны под прямым углом (перегружает плечевые суставы).',
     ],
-    modification: 'Начинающим: выполняйте отжимания с колен или с опорой на устойчивый стол/подоконник.',
+    modification: 'Начинающим: выполняйте сгибание и разгибание рук в упоре лёжа с колен или с опорой на устойчивый стол/подоконник.',
     intensity: 3,
   },
   {
     id: 'pike-pushups',
-    name: 'Отжимания «Домиком» на плечи',
+    name: 'Сгибание и разгибание рук в упоре лёжа с поднятым тазом',
     subtitle: 'Дельтовидные, трицепсы, верх груди',
     goals: ['strength'],
     phases: ['main'],
@@ -1465,8 +1465,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'wall-angel-isometric',
-    name: '«Стенные ангелы» для силы спины и осанки',
-    subtitle: 'Верх спины, лопатки, плечевая мобильность',
+    name: 'Скольжение рук вдоль стены для укрепления спины и осанки',
+    subtitle: 'Верх спины, лопатки, подвижность плечевых суставов',
     goals: ['strength', 'warmup'],
     phases: ['main', 'warmup'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -1504,8 +1504,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'mat-bicycle-crunches',
-    name: 'Медленный «Велосипед» на коврике',
-    subtitle: 'Пресс, косые мышцы, контроль кора',
+    name: 'Попеременное сгибание и разгибание ног лёжа на спине',
+    subtitle: 'Пресс, косые мышцы, стабильность туловища',
     goals: ['strength', 'endurance'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -1543,8 +1543,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'mat-hollow-hold',
-    name: 'Удержание «Лодочка» на спине (Hollow Hold)',
-    subtitle: 'Изометрия кора, пресс, стабильность',
+    name: 'Удержание приподнятых рук и ног лёжа на спине',
+    subtitle: 'Изометрия мышц туловища, пресс, стабильность',
     goals: ['strength'],
     phases: ['main'],
     levels: ['intermediate', 'advanced'],
@@ -1586,7 +1586,7 @@ export const EXERCISES: Exercise[] = [
   // =========================================================================
   {
     id: 'dumbbell-rdl',
-    name: 'Румынская тяга с гантелями',
+    name: 'Наклоны вперёд с гантелями на слегка согнутых ногах',
     subtitle: 'Задняя поверхность бедра, ягодицы, спина',
     goals: ['strength'],
     phases: ['main'],
@@ -1665,7 +1665,7 @@ export const EXERCISES: Exercise[] = [
   {
     id: 'dumbbell-overhead-press',
     name: 'Жим гантелей вверх стоя',
-    subtitle: 'Плечи, трицепсы, стабильность кора',
+    subtitle: 'Плечи, трицепсы, стабильность туловища',
     goals: ['strength'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -1678,7 +1678,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'push',
-    targetMuscles: ['Передние и средние дельты', 'Трицепсы', 'Верх груди', 'Кор'],
+    targetMuscles: ['Передние и средние дельты', 'Трицепсы', 'Верх груди', 'Мышцы туловища'],
     defaultWorkSec: { beginner: 35, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 25, intermediate: 20, advanced: 20 },
     recommendedReps: {
@@ -1703,7 +1703,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'dumbbell-goblet-squat',
-    name: 'Гоблет-приседание с гантелью у груди',
+    name: 'Приседание с гантелью у груди',
     subtitle: 'Квадрицепсы, ягодицы, верх спины',
     goals: ['strength', 'endurance'],
     phases: ['main'],
@@ -1717,7 +1717,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'squat',
-    targetMuscles: ['Квадрицепсы', 'Ягодичные', 'Кор', 'Верх спины'],
+    targetMuscles: ['Квадрицепсы', 'Ягодичные', 'Мышцы туловища', 'Верх спины'],
     defaultWorkSec: { beginner: 40, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 25, intermediate: 20, advanced: 20 },
     recommendedReps: {
@@ -1732,7 +1732,7 @@ export const EXERCISES: Exercise[] = [
       'Присядьте глубоко, направляя локти к внутренней поверхности бёдер и сохраняя ровную спину.',
       'Вытолкните себя вверх через полную стопу, сжимая ягодицы вверху.',
     ],
-    breathing: 'Вдох при опускании в присед, уверенный выдох при вставании.',
+    breathing: 'Вдох при опускании в приседание, уверенный выдох при вставании.',
     commonMistakes: [
       'Удержание гантели на весу далеко от груди (перегружает плечи и спину).',
       'Завал коленей внутрь в нижней точке.',
@@ -1742,11 +1742,11 @@ export const EXERCISES: Exercise[] = [
   },
 
   // =========================================================================
-  // 05. СИЛА С ИНВЕНТАРЁМ — ФИТНЕС-РЕЗИНКА (RESISTANCE BAND) — 4 упражнения
+  // 05. СИЛА С ИНВЕНТАРЁМ — ЭЛАСТИЧНАЯ ЛЕНТА (RESISTANCE BAND) — 4 упражнения
   // =========================================================================
   {
     id: 'band-pull-aparts',
-    name: 'Разведение фитнес-резинки перед грудью',
+    name: 'Разведение рук с эластичной лентой перед грудью',
     subtitle: 'Задние дельты, лопатки, профилактика сутулости',
     goals: ['strength', 'warmup'],
     phases: ['main', 'warmup'],
@@ -1770,22 +1770,22 @@ export const EXERCISES: Exercise[] = [
     },
     tempo: '1-1-2 контроль',
     technique: [
-      'Возьмите резинку хватом на ширине плеч, вытяните почти прямые руки перед грудью.',
+      'Возьмите эластичную ленту хватом на ширине плеч, вытяните почти прямые руки перед грудью.',
       'Опустите плечи вниз от ушей и соберите рёбра.',
-      'На выдохе растяните резинку в стороны до лёгкого касания груди, активно сводя лопатки.',
-      'Медленно верните руки вперёд, не давая резинке «выстрелить» обратно.',
+      'На выдохе растяните ленту в стороны до лёгкого касания груди, активно сводя лопатки.',
+      'Медленно верните руки вперёд, не давая ленте резко ослабиться обратно.',
     ],
-    breathing: 'Выдох на растяжении резинки, вдох на контролируемом возврате.',
+    breathing: 'Выдох на растяжении ленты, вдох на контролируемом возврате.',
     commonMistakes: [
       'Подъём плеч к ушам и прогиб в пояснице.',
       'Резкое сбрасывание натяжения в обратной фазе.',
     ],
-    modification: 'Регулируйте сложность шириной хвата: чем уже руки на резинке, тем выше сопротивление.',
+    modification: 'Регулируйте нагрузку шириной хвата: чем уже руки на ленте, тем выше сопротивление.',
     intensity: 2,
   },
   {
     id: 'band-seated-row',
-    name: 'Тяга резинки сидя к животу',
+    name: 'Тяга эластичной ленты сидя к животу',
     subtitle: 'Широчайшие, ромбовидные, бицепсы',
     goals: ['strength'],
     phases: ['main'],
@@ -1810,22 +1810,22 @@ export const EXERCISES: Exercise[] = [
     },
     tempo: '1-1-2 контроль',
     technique: [
-      'Сядьте на пол, вытяните ноги вперёд (колени слегка согнуты) и накиньте резинку на середину стоп.',
+      'Сядьте на пол, вытяните ноги вперёд (колени слегка согнуты) и накиньте эластичную ленту на середину стоп.',
       'Выпрямите спину, макушкой тянитесь вверх.',
-      'На выдохе потяните края резинки к низу живота, ведя локти строго вдоль корпуса назад.',
+      'На выдохе потяните концы ленты к низу живота, ведя локти строго вдоль корпуса назад.',
       'Задержитесь на секунду со сведёнными лопатками и медленно вытяните руки вперёд.',
     ],
     breathing: 'Выдох на тяге, вдох на выпрямлении рук.',
     commonMistakes: [
       'Округление спины и завал корпуса назад.',
-      'Соскальзывание резинки с носков (держите её под сводом стопы).',
+      'Соскальзывание ленты с носков (держите её под сводом стопы).',
     ],
-    modification: 'Кольцевую мини-резинку можно накинуть на одну стопу и тянуть одной рукой поочерёдно.',
+    modification: 'Кольцевую эластичную ленту можно накинуть на одну стопу и тянуть одной рукой поочерёдно.',
     intensity: 2,
   },
   {
     id: 'band-glute-bridge-abduction',
-    name: 'Ягодичный мостик с разведением в резинке',
+    name: 'Подъём таза лёжа с разведением бёдер с эластичной лентой',
     subtitle: 'Большая и средняя ягодичные, бедра',
     goals: ['strength'],
     phases: ['main'],
@@ -1850,8 +1850,8 @@ export const EXERCISES: Exercise[] = [
     },
     tempo: '2-2-2 с разведением наверху',
     technique: [
-      'Наденьте фитнес-резинку чуть выше коленей и лягте на спину со стопами на ширине таза.',
-      'Вытолкните таз вверх в ягодичный мостик, сохраняя постоянное натяжение резинки.',
+      'Наденьте эластичную ленту чуть выше коленей и лягте на спину со стопами на ширине таза.',
+      'Вытолкните таз вверх, сохраняя постоянное натяжение эластичной ленты.',
       'В верхней точке плавно разведите колени чуть шире на 1 секунду и верните их обратно.',
       'Контролируемо опустите таз почти до пола и повторите.',
     ],
@@ -1865,7 +1865,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'band-lateral-walks',
-    name: 'Боковые шаги с резинкой в полуприседе',
+    name: 'Приставные шаги в полуприседе с эластичной лентой',
     subtitle: 'Средняя ягодичная, стабилизация таза, ноги',
     goals: ['strength', 'endurance'],
     phases: ['main'],
@@ -1889,7 +1889,7 @@ export const EXERCISES: Exercise[] = [
     },
     tempo: 'Плавный без раскачки',
     technique: [
-      'Расположите резинку чуть выше коленей (или на лодыжках для большей нагрузки) и займите лёгкий полуприсед.',
+      'Расположите эластичную ленту чуть выше коленей (или на лодыжках для большей нагрузки) и займите лёгкий полуприсед.',
       'Удерживайте носки параллельно и постоянное натяжение ленты.',
       'Сделайте 3–4 контролируемых шага вправо, не сводя стопы полностью вместе.',
       'Пройдите такое же расстояние обратно влево, не раскачивая плечи.',
@@ -1908,8 +1908,8 @@ export const EXERCISES: Exercise[] = [
   // =========================================================================
   {
     id: 'chair-incline-pushups',
-    name: 'Отжимания с опорой на устойчивый стул',
-    subtitle: 'Грудные, плечи, трицепсы, кор',
+    name: 'Сгибание и разгибание рук в упоре на устойчивый стул',
+    subtitle: 'Грудные, плечи, трицепсы, мышцы туловища',
     goals: ['strength'],
     phases: ['main'],
     levels: ['beginner', 'intermediate'],
@@ -1922,7 +1922,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: true,
     },
     pattern: 'push',
-    targetMuscles: ['Грудные', 'Трицепсы', 'Передние дельты', 'Кор'],
+    targetMuscles: ['Грудные', 'Трицепсы', 'Передние дельты', 'Мышцы туловища'],
     defaultWorkSec: { beginner: 35, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 20, intermediate: 20, advanced: 15 },
     recommendedReps: {
@@ -1942,12 +1942,12 @@ export const EXERCISES: Exercise[] = [
       'Незафиксированный стул, отъезжающий назад.',
       'Провал поясницы в нижней точке.',
     ],
-    modification: 'Отличная прогрессия к классическим отжиманиям от пола с более мягкой нагрузкой на корпус.',
+    modification: 'Хороший подводящий вариант к сгибанию и разгибанию рук в упоре лёжа от пола с более мягкой нагрузкой.',
     intensity: 2,
   },
   {
     id: 'chair-triceps-dips',
-    name: 'Обратные отжимания от стула на трицепс',
+    name: 'Сгибание и разгибание рук в упоре сзади от стула',
     subtitle: 'Трицепсы, передние дельты, грудные',
     goals: ['strength'],
     phases: ['main'],
@@ -1986,8 +1986,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'chair-box-squat',
-    name: 'Контролируемые приседания до касания стула',
-    subtitle: 'Ягодицы, бёдра, безопасная техника приседа',
+    name: 'Приседания до касания стула в спокойном темпе',
+    subtitle: 'Ягодицы, бёдра, безопасная техника приседаний',
     goals: ['strength', 'endurance'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -2000,7 +2000,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'squat',
-    targetMuscles: ['Ягодичные', 'Квадрицепсы', 'Кор'],
+    targetMuscles: ['Ягодичные', 'Квадрицепсы', 'Мышцы туловища'],
     defaultWorkSec: { beginner: 40, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 20, intermediate: 20, advanced: 15 },
     recommendedReps: {
@@ -2012,7 +2012,7 @@ export const EXERCISES: Exercise[] = [
     technique: [
       'Встаньте спиной к стулу на расстоянии полушага, стопы на ширине плеч.',
       'Медленно отводите таз назад, удерживая голени максимально вертикально, пока слегка не коснётесь сиденья.',
-      'Не «падайте» и не расслабляйте спину на стуле — сохраните тонус ног и кора на 1 секунду.',
+      'Не «падайте» и не расслабляйте спину на стуле — сохраните тонус ног и мышц туловища на 1 секунду.',
       'Мощно встаньте вверх через пятки и середину стопы.',
     ],
     breathing: 'Вдох на опускании к стулу, выдох на подъёме.',
@@ -2029,8 +2029,8 @@ export const EXERCISES: Exercise[] = [
   // =========================================================================
   {
     id: 'bottles-lateral-raises',
-    name: 'Подъёмы бутылок с водой через стороны',
-    subtitle: 'Средние дельты, плечевой пояс, рельеф',
+    name: 'Отведение рук через стороны с бутылками воды',
+    subtitle: 'Средние дельтовидные, плечевой пояс, силовая выносливость',
     goals: ['strength', 'endurance'],
     phases: ['main'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -2043,7 +2043,7 @@ export const EXERCISES: Exercise[] = [
       highWristLoad: false,
     },
     pattern: 'push',
-    targetMuscles: ['Средние дельтовидные', 'Верхняя трапеция', 'Кор'],
+    targetMuscles: ['Средние дельтовидные', 'Верхняя трапеция', 'Мышцы туловища'],
     defaultWorkSec: { beginner: 35, intermediate: 45, advanced: 50 },
     defaultRestSec: { beginner: 20, intermediate: 15, advanced: 15 },
     recommendedReps: {
@@ -2107,7 +2107,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'bottles-rdl-biceps',
-    name: 'Румынская тяга и сгибание рук с бутылками',
+    name: 'Наклоны вперёд и сгибание рук с бутылками воды',
     subtitle: 'Задняя поверхность бедра, ягодицы, бицепсы',
     goals: ['strength', 'endurance'],
     phases: ['main'],
@@ -2146,11 +2146,11 @@ export const EXERCISES: Exercise[] = [
   },
 
   // =========================================================================
-  // 08. ЗАМИНКА И РАСТЯЖКА (COOLDOWN / STRETCHING) — 10 упражнений
+  // 08. ЗАКЛЮЧИТЕЛЬНАЯ ЧАСТЬ И РАСТЯЖКА (COOLDOWN / STRETCHING) — 10 упражнений
   // =========================================================================
   {
     id: 'neck-trapezius-stretch',
-    name: 'Мягкое вытяжение шеи и верхней трапеции',
+    name: 'Растягивание мышц шеи и верхней части спины',
     subtitle: 'Снятие напряжения, шея, плечи',
     goals: ['stretching', 'warmup', 'strength', 'endurance'],
     phases: ['cooldown'],
@@ -2189,7 +2189,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'chest-doorway-opener',
-    name: 'Раскрытие грудных мышц в замке за спиной',
+    name: 'Растягивание грудных мышц с руками в замке за спиной',
     subtitle: 'Грудные, передние дельты, осанка',
     goals: ['stretching', 'strength', 'endurance', 'warmup'],
     phases: ['cooldown'],
@@ -2223,12 +2223,12 @@ export const EXERCISES: Exercise[] = [
       'Компенсация за счёт сильного прогиба в пояснице.',
       'Выдвижение головы вперёд.',
     ],
-    modification: 'Если пальцы не смыкаются комфортно, возьмите в руки полотенце или фитнес-резинку.',
+    modification: 'Если пальцы не смыкаются комфортно, возьмите в руки полотенце или эластичную ленту.',
     intensity: 1,
   },
   {
     id: 'standing-side-stretch',
-    name: 'Боковое вытяжение корпуса стоя',
+    name: 'Боковое растягивание мышц туловища стоя',
     subtitle: 'Широчайшие, косые мышцы, межрёберные',
     goals: ['stretching', 'warmup', 'strength', 'endurance'],
     phases: ['cooldown'],
@@ -2267,7 +2267,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'hamstring-hinge-stretch',
-    name: 'Растяжка задней поверхности бедра стоя',
+    name: 'Растягивание мышц задней поверхности бедра стоя',
     subtitle: 'Бицепс бедра, икроножные, поясница',
     goals: ['stretching', 'strength', 'endurance'],
     phases: ['cooldown'],
@@ -2306,7 +2306,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'figure-four-supine',
-    name: 'Растяжка ягодиц «Четвёрка» лёжа на спине',
+    name: 'Растягивание ягодичных мышц лёжа на спине',
     subtitle: 'Ягодицы, грушевидная мышца, тазобедренные',
     goals: ['stretching', 'strength', 'endurance'],
     phases: ['cooldown'],
@@ -2346,7 +2346,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'supine-spinal-twist',
-    name: 'Мягкое скручивание позвоночника лёжа',
+    name: 'Плавные повороты таза лёжа на спине',
     subtitle: 'Поясница, грудной отдел, ягодицы',
     goals: ['stretching', 'strength', 'endurance'],
     phases: ['cooldown'],
@@ -2386,8 +2386,8 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'knees-to-chest-release',
-    name: 'Разгрузка поясницы: колени к груди',
-    subtitle: 'Декомпрессия спины, поясница, восстановление',
+    name: 'Подтягивание коленей к груди лёжа на спине',
+    subtitle: 'Разгрузка поясничного отдела, восстановление',
     goals: ['stretching', 'strength', 'endurance'],
     phases: ['cooldown'],
     levels: ['beginner', 'intermediate', 'advanced'],
@@ -2425,7 +2425,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'calf-wall-stretch',
-    name: 'Растяжка икроножных мышц у стены',
+    name: 'Растягивание икроножных мышц у стены',
     subtitle: 'Икроножные, ахиллово сухожилие, голеностоп',
     goals: ['stretching', 'endurance', 'strength'],
     phases: ['cooldown'],
@@ -2464,7 +2464,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'butterfly-groin-stretch',
-    name: '«Бабочка» сидя для раскрытия таза',
+    name: 'Растягивание приводящих мышц бедра сидя',
     subtitle: 'Внутренняя поверхность бедра, тазобедренные, спина',
     goals: ['stretching'],
     phases: ['cooldown'],
@@ -2504,7 +2504,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'childs-pose-breathe',
-    name: 'Поза ребёнка с глубоким дыханием',
+    name: 'Наклон вперёд сидя на пятках с глубоким дыханием',
     subtitle: 'Спина, плечи, восстановление нервной системы',
     goals: ['stretching', 'strength', 'endurance'],
     phases: ['cooldown'],
@@ -2538,7 +2538,7 @@ export const EXERCISES: Exercise[] = [
       'Напряжение плеч и попытка тянуться руками через боль.',
       'Задержка дыхания.',
     ],
-    modification: 'При дискомфорте в коленях замените на разгрузку поясницы лёжа на спине («Колени к груди»).',
+    modification: 'При дискомфорте в коленях замените на подтягивание коленей к груди лёжа на спине.',
     intensity: 1,
   },
   {

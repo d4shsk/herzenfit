@@ -140,7 +140,7 @@ export default function App() {
           <div className="hf-footer-group">
             <span className="hf-footer-mono">HERZEN / FIT</span>
             <span className="hf-vline" aria-hidden="true" />
-            <span className="hf-footer-mono">Протокол домашней подготовки</span>
+            <span className="hf-footer-mono">Комплекс домашней подготовки</span>
           </div>
           <div className="hf-footer-group">
             <span className="hf-footer-mono">РГПУ им. А. И. Герцена</span>
