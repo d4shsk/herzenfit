@@ -4,37 +4,47 @@
    ========================================================================== */
 
 :root {
-  /* Core Palette — Warm Petersburg Limestone & Deep Graphite */
-  --bg-canvas: #F3F1EA;
-  --bg-surface: #FAF9F5;
-  --bg-subtle: #EAE6DC;
-  --bg-ink: #11151C;
+  /* Cool athletic surfaces and high-contrast ink */
+  --bg-canvas: #EFF4FA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #E3EAF4;
+  --bg-ink: #17263E;
 
   /* Typography Ink Hierarchy */
-  --ink-primary: #11151C;
-  --ink-secondary: #485260;
-  --ink-muted: #76808E;
-  --ink-inverse: #FAF9F5;
+  --ink-primary: #17263E;
+  --ink-secondary: #46566C;
+  --ink-muted: #586B82;
+  --ink-inverse: #FFFFFF;
 
-  /* Herzen Cobalt — Restrained Architectural Accent */
-  --herzen-blue: #0D4B9E;
-  --herzen-blue-hover: #0A3C80;
-  --herzen-blue-soft: rgba(13, 75, 158, 0.08);
-  --herzen-blue-border: rgba(13, 75, 158, 0.28);
+  /* University cobalt, matched to the supplied herzen-logo.svg */
+  --herzen-blue: #254BA5;
+  --herzen-blue-hover: #19397F;
+  --herzen-blue-soft: #E8EFFD;
+  --herzen-blue-border: #B3C5EE;
 
   /* Athletic Protocol Signal Colors */
-  --accent-work: #D14D28;
-  --accent-work-soft: rgba(209, 77, 40, 0.1);
-  --accent-work-border: rgba(209, 77, 40, 0.3);
+  --accent-work: #B94419;
+  --accent-work-soft: #FFF0E8;
+  --accent-work-border: #E5B09B;
 
-  --accent-rest: #1D7864;
-  --accent-rest-soft: rgba(29, 120, 100, 0.1);
-  --accent-rest-border: rgba(29, 120, 100, 0.3);
+  --accent-rest: #07735E;
+  --accent-rest-soft: #E3F5EE;
+  --accent-rest-border: #9ACFBD;
+
+  /* Goal-specific strength accent; the other goals reuse the signal colors. */
+  --accent-strength: #6944AA;
+  --accent-strength-soft: #F1EAFE;
+  --accent-strength-border: #C9B7E9;
+
+  /* High-contrast accents on the blue mastheads */
+  --header-text: #FFFFFF;
+  --header-muted: #E4EDFF;
+  --header-border: rgba(255, 255, 255, 0.38);
 
   /* Architectural Hairlines & Rules */
   --border-hairline: rgba(17, 21, 28, 0.12);
   --border-strong: rgba(17, 21, 28, 0.28);
-  --border-ink: #11151C;
+  --border-ink: #17263E;
 
   /* Typography Families */
   --font-display: 'Unbounded', system-ui, sans-serif;

@@ -1,27 +1,29 @@
+import { useSyncExternalStore, type ReactNode } from 'react';
 import type { MovementPattern } from '../types/workout';
 import '../styles/figures.css';
 
 export interface ExerciseFigureProps {
   pattern: MovementPattern;
+  exerciseId?: string;
   className?: string;
 }
 
 const C = {
   skin: '#E6B99D',
   skinShadow: '#D4A183',
-  hair: '#1B222D',
-  jersey: '#0D4B9E',
-  jerseyDark: '#093878',
-  shorts: '#1B222D',
-  shortsFar: '#3B4657',
-  shoe: '#FAF9F5',
-  shoeSole: '#1B222D',
-  shoeAccent: '#D14D28',
-  mat: '#D6DDD9',
-  matEdge: '#1D7864',
-  work: '#D14D28',
-  blue: '#0D4B9E',
-  rest: '#1D7864',
+  hair: '#17263E',
+  jersey: '#2863C6',
+  jerseyDark: '#17377E',
+  shorts: '#17263E',
+  shortsFar: '#4B6386',
+  shoe: '#FFFFFF',
+  shoeSole: '#17263E',
+  shoeAccent: '#D85B25',
+  mat: '#8ECDBE',
+  matEdge: '#07735E',
+  work: '#D85B25',
+  blue: '#2863C6',
+  rest: '#07735E',
 };
 
 /**
@@ -74,7 +76,7 @@ function SideShoe({ far = false }: { far?: boolean }) {
         strokeLinejoin="round"
       />
       <line x1="-4.5" y1="3.8" x2="11.5" y2="3.8" stroke={C.shoeSole} strokeWidth="1.8" strokeLinecap="round" />
-      {!far && <path d="M-2 1.8 L3.5 1.8" stroke={C.shoeAccent} strokeWidth="1.5" strokeLinecap="round" />}
+      {!far && <path d="M-2 1.8 L3.5 1.8" stroke={C.shoeAccent} strokeWidth="2" strokeLinecap="round" />}
     </g>
   );
 }
@@ -127,7 +129,7 @@ function SideTorso({ withShorts = true }: { withShorts?: boolean }) {
         fill={C.jersey}
       />
       {/* Subtle jersey side seam / chest line */}
-      <path d="M-1.5 -28 L-2.2 -8" stroke="rgba(255,255,255,0.22)" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M-1.5 -28 L-2.2 -8" stroke="rgba(255,255,255,0.62)" strokeWidth="1.2" strokeLinecap="round" />
     </g>
   );
 }
@@ -169,11 +171,376 @@ function FloorMat({ x = 22, width = 136 }: { x?: number; width?: number }) {
   );
 }
 
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+function subscribeMotionPreference(onChange: () => void) {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {};
+  const query = window.matchMedia(REDUCED_MOTION_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+function getReducedMotion() {
+  return typeof window !== 'undefined' && !!window.matchMedia &&
+    window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+/* Exercise-specific figures. The catalog's movement pattern still controls
+   workout selection; these variants affect only the illustration. */
+type Point = readonly [number, number];
+type Motion = { enabled: boolean; duration: number };
+type TransformValues = Array<number | string>;
+
+const FRAME_COUNT = 32;
+const FRAMES = Array.from({ length: FRAME_COUNT + 1 }, (_, i) => i / FRAME_COUNT);
+const precise = (n: number) => Number(n.toFixed(3));
+const degrees = (r: number) => r * 180 / Math.PI;
+const radians = (d: number) => d * Math.PI / 180;
+const sampled = (fn: (t: number) => number) => FRAMES.map((t) => precise(fn(t)));
+const keyTimes = FRAMES.map(precise).join(';');
+
+function MotionGroup({
+  type, values, motion, children,
+}: {
+  type: 'rotate' | 'translate' | 'skewX';
+  values: TransformValues;
+  motion: Motion;
+  children: ReactNode;
+}) {
+  return (
+    <g transform={`${type}(${values[0]})`}>
+      {motion.enabled && (
+        <animateTransform attributeName="transform" type={type}
+          values={values.join(';')} keyTimes={keyTimes} calcMode="linear"
+          dur={`${motion.duration}s`} repeatCount="indefinite" />
+      )}
+      {children}
+    </g>
+  );
+}
+
+function ConnectedLimb({ from, to, wStart, wEnd, fill }: {
+  from: Point; to: Point; wStart: number; wEnd: number; fill: string;
+}) {
+  const dx = to[0] - from[0];
+  const dy = to[1] - from[1];
+  return (
+    <g transform={`translate(${from[0]}, ${from[1]}) rotate(${degrees(Math.atan2(-dx, dy))})`}>
+      <Limb len={Math.hypot(dx, dy)} wStart={wStart} wEnd={wEnd} fill={fill} />
+    </g>
+  );
+}
+
+/* The shin uses an absolute direction; the knee and ankle are the endpoints
+   of their parent limbs, so no frame can disconnect the segments. */
+function AnimatedLeg({ thigh, shin, motion, far = false }: {
+  thigh: number[]; shin: number[]; motion: Motion; far?: boolean;
+}) {
+  const color = far ? C.shortsFar : C.shorts;
+  return (
+    <MotionGroup type="rotate" values={thigh} motion={motion}>
+      <Limb len={25} wStart={far ? 10.6 : 11.5} wEnd={8.6} fill={color} />
+      <g transform="translate(0, 25)">
+        <MotionGroup type="rotate" values={shin.map((angle, i) => precise(angle - thigh[i]))} motion={motion}>
+          <Limb len={26} wStart={8.6} wEnd={6.4} fill={color} />
+          <g transform="translate(0, 26)">
+            <MotionGroup type="rotate" values={shin.map((angle) => -angle)} motion={motion}>
+              <SideShoe far={far} />
+            </MotionGroup>
+          </g>
+        </MotionGroup>
+      </g>
+    </MotionGroup>
+  );
+}
+
+function StableForearmPlank() {
+  const hip: Point = [81, 103];
+  const shoulder: Point = [110, 95];
+  return (
+    <g>
+      <FloorMat x={18} width={144} />
+      <line x1="33" y1="84" x2="135" y2="79" stroke={C.blue} strokeWidth="1.5" strokeDasharray="4 4" />
+      <ConnectedLimb from={hip} to={[34, 117]} wStart={10.2} wEnd={6.5} fill={C.shortsFar} />
+      <g transform="translate(34, 117)"><SideShoe far /></g>
+      <ConnectedLimb from={hip} to={[39, 117]} wStart={11.5} wEnd={7} fill={C.shorts} />
+      <g transform="translate(39, 117)"><SideShoe /></g>
+      <ConnectedLimb from={[112, 95]} to={[112, 117]} wStart={5.8} wEnd={4.6} fill={C.jerseyDark} />
+      <ConnectedLimb from={[112, 117]} to={[130, 117]} wStart={4.6} wEnd={3.6} fill={C.skinShadow} />
+      <g transform={`translate(${hip[0]}, ${hip[1]}) rotate(74.6)`}>
+        <SideTorso />
+        <SideHead x={1} y={-32} />
+      </g>
+      <ConnectedLimb from={shoulder} to={[110, 119]} wStart={6.4} wEnd={4.8} fill={C.jersey} />
+      <ConnectedLimb from={[110, 119]} to={[130, 119]} wStart={4.8} wEnd={3.8} fill={C.skin} />
+    </g>
+  );
+}
+
+/* Alternate knee drives in a high plank. The knee passes under the chest and
+   the ankle is explicitly kept above the floor throughout the swing. */
+function MountainClimber({ enabled }: { enabled: boolean }) {
+  const motion = { enabled, duration: 2.8 };
+  const drive = (t: number, phase: number) => Math.max(0, Math.cos(2 * Math.PI * (t + phase))) ** 2;
+  const leg = (phase: number) => {
+    const thigh = sampled((t) => 62 - 132 * drive(t, phase));
+    const shin = FRAMES.map((t, i) => {
+      const p = drive(t, phase);
+      const kneeY = 89 + 25 * Math.cos(radians(thigh[i]));
+      const ankleY = 115.3 - 8 * p - 8 * Math.sin(Math.PI * p);
+      return precise(degrees(Math.acos(Math.max(-1, Math.min(1, (ankleY - kneeY) / 26)))));
+    });
+    return { thigh, shin };
+  };
+  return (
+    <g>
+      <FloorMat x={18} width={144} />
+      <path d="M75 110 Q99 120 118 101" stroke={C.work} strokeWidth="1.6" strokeDasharray="4 4" strokeLinecap="round" />
+      <g transform="translate(88, 89)"><AnimatedLeg {...leg(0.5)} motion={motion} far /></g>
+      <ConnectedLimb from={[121, 82]} to={[122, 102]} wStart={6} wEnd={5} fill={C.jerseyDark} />
+      <ConnectedLimb from={[122, 102]} to={[123, 118]} wStart={5} wEnd={3.5} fill={C.skinShadow} />
+      <ellipse cx="126" cy="119" rx="5.5" ry="2" fill={C.skinShadow} />
+      <g transform="translate(90, 89)">
+        <AnimatedLeg {...leg(0)} motion={motion} />
+        <g transform="rotate(77)">
+          <SideTorso />
+          <SideHead x={1} y={-32} />
+        </g>
+      </g>
+      <ConnectedLimb from={[119, 82]} to={[119, 100]} wStart={6.2} wEnd={5.2} fill={C.jersey} />
+      <ConnectedLimb from={[119, 100]} to={[119, 119]} wStart={5.2} wEnd={3.8} fill={C.skin} />
+      <ellipse cx="122" cy="119.5" rx="5.7" ry="2" fill={C.skin} />
+    </g>
+  );
+}
+
+/* Prone alternating diagonal lift: the left (far) arm and right (near)
+   leg lift together, then the opposite pair. The trunk stays on the mat. */
+function ProneSwimmers({ enabled }: { enabled: boolean }) {
+  const motion = { enabled, duration: 3.2 };
+  const lift = (t: number, phase: number) => Math.max(0, Math.cos(2 * Math.PI * (t + phase))) ** 2;
+  const arm = (far: boolean, phase: number) => (
+    <g transform={`translate(105, ${far ? 109.5 : 114.5})`}>
+      <MotionGroup type="rotate" values={sampled((t) => -90 - 24 * lift(t, phase))} motion={motion}>
+        <SideArm far={far} />
+      </MotionGroup>
+    </g>
+  );
+  const leg = (far: boolean, phase: number) => {
+    const color = far ? C.shortsFar : C.shorts;
+    return (
+      <g transform={`translate(77, ${far ? 110.5 : 114})`}>
+        <MotionGroup type="rotate" values={sampled((t) => 90 + 20 * lift(t, phase))} motion={motion}>
+          <Limb len={25} wStart={far ? 10.2 : 11.6} wEnd={8.6} fill={color} />
+          <g transform="translate(0, 25)">
+            <Limb len={26} wStart={8.6} wEnd={6.4} fill={color} />
+            <g transform="translate(0, 26) rotate(90)"><SideShoe far={far} /></g>
+          </g>
+        </MotionGroup>
+      </g>
+    );
+  };
+
+  return (
+    <g>
+      <FloorMat x={12} width={156} />
+      {leg(true, 0.5)}
+      {arm(true, 0)}
+      <g transform="translate(77, 112.5) rotate(90)">
+        <SideTorso />
+      </g>
+      {leg(false, 0)}
+      {arm(false, 0.5)}
+      {/* Rotate the side profile so the face and gaze point toward the mat. */}
+      <g transform="translate(77, 112.5) rotate(90)">
+        <SideHead x={1} y={-32} />
+      </g>
+    </g>
+  );
+}
+
+/* Rise from the squat onto planted toes. The pelvis moves with the raised
+   heels, and both arms reach overhead after the legs have straightened. */
+function SquatToReach({ enabled }: { enabled: boolean }) {
+  const motion = { enabled, duration: 3.6 };
+  const squat = (t: number) => t <= 0.5 ? Math.sin(2 * Math.PI * t) ** 2 : 0;
+  const raise = (t: number) => t >= 0.5 ? Math.sin(2 * Math.PI * (t - 0.5)) ** 2 : 0;
+  const heels = sampled((t) => 26 * raise(t));
+  const shins = sampled((t) => 2 + 23 * squat(t));
+  const thighs = sampled((t) => -4 - 98 * squat(t));
+  const torso = sampled((t) => 3 + 103 * squat(t));
+  const arms = sampled((t) => 10 - 118 * squat(t) - 180 * raise(t));
+  const skew = FRAMES.map((_, i) => precise(degrees(Math.atan(8 /
+    (28 * Math.cos(radians(shins[i])) + 28 * Math.cos(radians(shins[i] + thighs[i])))))));
+  const renderLeg = (far: boolean) => {
+    const color = far ? C.shortsFar : C.shorts;
+    const leg = (
+      <MotionGroup type="rotate" values={shins} motion={motion}>
+        <Limb len={-28} wStart={6.5} wEnd={8.6} fill={color} />
+        <g transform="translate(0, -28)">
+          <MotionGroup type="rotate" values={thighs} motion={motion}>
+            <Limb len={-28} wStart={9.2} wEnd={far ? 10.4 : 12} fill={color} />
+            {!far && (
+              <g transform="translate(0, -28)">
+                <MotionGroup type="rotate" values={torso} motion={motion}>
+                  <g transform="translate(4, -27)">
+                    <MotionGroup type="rotate" values={arms} motion={motion}><SideArm far /></MotionGroup>
+                  </g>
+                  <SideTorso />
+                  <SideHead x={1} y={-32} />
+                  <g transform="translate(0, -27)">
+                    <MotionGroup type="rotate" values={arms} motion={motion}><SideArm /></MotionGroup>
+                  </g>
+                </MotionGroup>
+              </g>
+            )}
+          </MotionGroup>
+        </g>
+      </MotionGroup>
+    );
+    return (
+      <g transform={`translate(${far ? 107.5 : 99.5}, 123.8)`}>
+        <MotionGroup type="rotate" values={heels} motion={motion}>
+          <g transform="translate(-11.5, -3.8)">
+            <SideShoe far={far} />
+            <MotionGroup type="rotate" values={heels.map((angle) => -angle)} motion={motion}>
+              {far ? <MotionGroup type="skewX" values={skew} motion={motion}>{leg}</MotionGroup> : leg}
+            </MotionGroup>
+          </g>
+        </MotionGroup>
+      </g>
+    );
+  };
+  return (
+    <g>
+      <ellipse cx="92" cy="124" rx="22" ry="2.8" fill="#11151C" opacity="0.14" />
+      <g stroke={C.work} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="42" y1="56" x2="42" y2="78" />
+        <polyline points="38,73 42,78 46,73" />
+        <line x1="137" y1="78" x2="137" y2="56" />
+        <polyline points="133,61 137,56 141,61" />
+      </g>
+      {renderLeg(true)}
+      {renderLeg(false)}
+    </g>
+  );
+}
+
+/* One continuous approximately constant-length spine curve. As the curvature
+   increases, the chord shortens symmetrically and both connected support
+   limbs tilt toward the center. The knee and wrist anchors do not move. */
+function SpineArticulation({ enabled }: { enabled: boolean }) {
+  const motion = { enabled, duration: 3.6 };
+  const poses = FRAMES.map((t) => {
+    const phi = 0.90 * Math.sin(2 * Math.PI * t);
+    const abs = Math.abs(phi);
+    const length = 54;
+    const chord = abs < 1e-6 ? length : length * Math.sin(abs) / abs;
+    const inward = (length - chord) / 2;
+    const thighAngle = degrees(Math.asin(inward / 27));
+    const armAngle = -degrees(Math.asin(inward / 29));
+    const hx = 64 + inward, hy = 118 - Math.sqrt(27 ** 2 - inward ** 2);
+    const sx = 118 - inward, sy = 120 - Math.sqrt(29 ** 2 - inward ** 2);
+    const k = abs < 1e-6 ? length / 3 : (2 * length / (3 * abs)) * Math.tan(abs / 2);
+    const dx = k * Math.cos(phi);
+    const dy = k * Math.sin(phi);
+    const point = (x: number, y: number) => `${precise(x)} ${precise(y)}`;
+    const path = `M${point(hx, hy)} C${point(hx + dx, hy + dy)} ${point(sx - dx, sy + dy)} ${point(sx, sy)}`;
+    return { thighAngle, armAngle, shoulder: point(sx, sy), path, headAngle: 75 - 18 * Math.sin(2 * Math.PI * t) };
+  });
+  const paths = poses.map((pose) => pose.path);
+  return (
+    <g>
+      <FloorMat x={20} width={140} />
+      <g className="hf-fig-guide" stroke={C.blue} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="90" y1="54" x2="90" y2="70" />
+        <polyline points="86,58 90,54 94,58" />
+        <polyline points="86,66 90,70 94,66" />
+      </g>
+      <g transform="translate(64, 118)">
+        <g transform="rotate(-90)"><Limb len={-24} wStart={7.2} wEnd={5.6} fill={C.shorts} /></g>
+        <MotionGroup type="rotate" values={poses.map((p) => precise(p.thighAngle))} motion={motion}>
+          <Limb len={-27} wStart={8.6} wEnd={11.2} fill={C.shorts} />
+          <circle cx="0" cy="-27" r="6.8" fill={C.shorts} />
+        </MotionGroup>
+      </g>
+      <g transform="translate(118, 120)">
+        <ellipse cx="2" cy="0.5" rx="5.5" ry="2.2" fill={C.skin} />
+        <MotionGroup type="rotate" values={poses.map((p) => precise(p.armAngle))} motion={motion}>
+          <Limb len={-16} wStart={4.6} wEnd={5.2} fill={C.skin} />
+          <g transform="translate(0, -16)"><Limb len={-13} wStart={5.5} wEnd={6.4} fill={C.jersey} /></g>
+        </MotionGroup>
+      </g>
+      <path d={paths[0]} stroke={C.jersey} strokeWidth="13" strokeLinecap="round" fill="none">
+        {enabled && (
+          <animate attributeName="d" values={paths.join(';')} keyTimes={keyTimes}
+            calcMode="linear" dur={`${motion.duration}s`} repeatCount="indefinite" />
+        )}
+      </path>
+      <MotionGroup type="translate" values={poses.map((p) => p.shoulder)} motion={motion}>
+        <MotionGroup type="rotate" values={poses.map((p) => precise(p.headAngle))} motion={motion}>
+          <SideHead x={0} y={0} />
+        </MotionGroup>
+      </MotionGroup>
+    </g>
+  );
+}
+
+/* Side-on running gait: alternate high knees and opposite bent-arm swings;
+   a small vertical bounce distinguishes the run from a march. */
+function HighKneesRun({ enabled }: { enabled: boolean }) {
+  const motion = { enabled, duration: 1.2 };
+  const lift = (t: number, phase: number) => Math.max(0, Math.cos(2 * Math.PI * (t + phase))) ** 2;
+  const leg = (phase: number) => ({
+    thigh: sampled((t) => 6 - 100 * lift(t, phase)),
+    shin: sampled((t) => 8 + 23 * lift(t, phase)),
+  });
+  return (
+    <g>
+      <ellipse cx="90" cy="124" rx="22" ry="2.5" fill="#11151C" opacity="0.12" />
+      <path d="M118 91 Q129 76 117 64" stroke={C.work} strokeWidth="1.7" strokeDasharray="4 4" strokeLinecap="round" />
+      <g transform="translate(90, 68.4)">
+        <MotionGroup type="translate" values={FRAMES.map((t) => `0 ${precise(-2.8 * Math.sin(2 * Math.PI * t) ** 2)}`)} motion={motion}>
+          <g transform="translate(2, 0)"><AnimatedLeg {...leg(0.5)} motion={motion} far /></g>
+          <g transform="translate(4, -27)">
+            <MotionGroup type="rotate" values={sampled((t) => -10 + 48 * (lift(t, 0.5) - lift(t, 0)))} motion={motion}>
+              <SideArm far bent />
+            </MotionGroup>
+          </g>
+          <g transform="rotate(5)">
+            <SideTorso />
+            <SideHead x={1} y={-32} />
+          </g>
+          <AnimatedLeg {...leg(0)} motion={motion} />
+          <g transform="translate(1, -27)">
+            <MotionGroup type="rotate" values={sampled((t) => -10 + 48 * (lift(t, 0) - lift(t, 0.5)))} motion={motion}>
+              <SideArm bent />
+            </MotionGroup>
+          </g>
+        </MotionGroup>
+      </g>
+    </g>
+  );
+}
+
+function renderExerciseVariant(exerciseId: string | undefined, enabled: boolean) {
+  if (exerciseId === 'prone-swimmers') return <ProneSwimmers enabled={enabled} />;
+  switch (exerciseId) {
+    case 'forearm-plank': return <StableForearmPlank />;
+    case 'mountain-climbers-slow': return <MountainClimber enabled={enabled} />;
+    case 'quiet-squat-to-reach': return <SquatToReach enabled={enabled} />;
+    case 'high-knees-jog': return <HighKneesRun enabled={enabled} />;
+    default: return null;
+  }
+}
+
 /**
  * Smoothly animated, anatomically proportioned human athlete SVG illustrations
  * covering all 15 MovementPattern values.
  */
-export function ExerciseFigure({ pattern, className }: ExerciseFigureProps) {
+export function ExerciseFigure({ pattern, exerciseId, className }: ExerciseFigureProps) {
+  const reducedMotion = useSyncExternalStore(subscribeMotionPreference, getReducedMotion, () => false);
+  const motionEnabled = !reducedMotion;
   return (
     <svg
       viewBox="0 0 180 140"
@@ -183,7 +550,7 @@ export function ExerciseFigure({ pattern, className }: ExerciseFigureProps) {
       aria-hidden="true"
     >
       {/* Subtle architectural reference studio grid */}
-      <g stroke="currentColor" opacity="0.065" strokeWidth="0.8">
+      <g stroke="currentColor" opacity="0.12" strokeWidth="0.8">
         <line x1="30" y1="12" x2="30" y2="124" />
         <line x1="90" y1="12" x2="90" y2="124" strokeDasharray="3 4" />
         <line x1="150" y1="12" x2="150" y2="124" />
@@ -192,14 +559,14 @@ export function ExerciseFigure({ pattern, className }: ExerciseFigureProps) {
       </g>
 
       {/* Crisp floor studio baseline */}
-      <line x1="14" y1="124" x2="166" y2="124" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.2" />
+      <line x1="14" y1="124" x2="166" y2="124" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.2" />
 
-      {renderHumanPattern(pattern)}
+      {renderExerciseVariant(exerciseId, motionEnabled) ?? renderHumanPattern(pattern, motionEnabled)}
     </svg>
   );
 }
 
-function renderHumanPattern(pattern: MovementPattern) {
+function renderHumanPattern(pattern: MovementPattern, motionEnabled: boolean) {
   switch (pattern) {
     /* ========================================================================
        1. SQUAT
@@ -219,11 +586,14 @@ function renderHumanPattern(pattern: MovementPattern) {
           {/* Far anchored leg */}
           <g transform="translate(96, 120)">
             <SideShoe far />
-            <g className="hf-fig-joint hf-squat-shin">
-              <Limb len={-28} wStart={6.4} wEnd={8.4} fill={C.shortsFar} />
-              <g transform="translate(0, -28)">
-                <g className="hf-fig-joint hf-squat-thigh">
-                  <Limb len={-28} wStart={9} wEnd={11.5} fill={C.shortsFar} />
+            {/* Keep the rear ankle offset, but converge both thighs at the pelvis. */}
+            <g className="hf-fig-joint hf-squat-far-leg">
+              <g className="hf-fig-joint hf-squat-shin">
+                <Limb len={-28} wStart={6.4} wEnd={8.4} fill={C.shortsFar} />
+                <g transform="translate(0, -28)">
+                  <g className="hf-fig-joint hf-squat-thigh">
+                    <Limb len={-28} wStart={9} wEnd={10.4} fill={C.shortsFar} />
+                  </g>
                 </g>
               </g>
             </g>
@@ -337,6 +707,21 @@ function renderHumanPattern(pattern: MovementPattern) {
             <polyline points="138,71 142,76 146,71" />
           </g>
 
+          {/* Rear ankle stays fixed; both segments articulate upward to the moving hip. */}
+          <g transform="translate(57, 111.3)">
+            <g transform="rotate(40)">
+              <SideShoe far />
+            </g>
+            <g className="hf-fig-joint hf-lunge-bshin">
+              <Limb len={-25} wStart={6.2} wEnd={8.2} fill={C.shortsFar} />
+              <g transform="translate(0, -25)">
+                <g className="hf-fig-joint hf-lunge-bthigh">
+                  <Limb len={-27} wStart={8.6} wEnd={11} fill={C.shortsFar} />
+                </g>
+              </g>
+            </g>
+          </g>
+
           {/* Anchored at front ankle (116, 120) */}
           <g transform="translate(116, 120)">
             <SideShoe />
@@ -348,21 +733,6 @@ function renderHumanPattern(pattern: MovementPattern) {
                   {/* Hip joint */}
                   <g transform="translate(0, -27)">
                     <g className="hf-fig-joint hf-lunge-torso">
-                      {/* Back leg descending smoothly from hip */}
-                      <g transform="translate(-2, 2)">
-                        <g className="hf-fig-joint hf-lunge-bthigh">
-                          <Limb len={27} wStart={11} wEnd={8.6} fill={C.shortsFar} />
-                          <g transform="translate(0, 27)">
-                            <g className="hf-fig-joint hf-lunge-bshin">
-                              <Limb len={25} wStart={8.2} wEnd={6.2} fill={C.shortsFar} />
-                              <g transform="translate(0, 25) rotate(-65)">
-                                <SideShoe far />
-                              </g>
-                            </g>
-                          </g>
-                        </g>
-                      </g>
-
                       {/* Upright athletic torso */}
                       <SideTorso />
                       <SideHead x={1} y={-32} />
@@ -400,14 +770,16 @@ function renderHumanPattern(pattern: MovementPattern) {
             strokeLinecap="round"
           />
 
-          {/* Far leg */}
+          {/* Far foot stays offset while both thighs converge at the same pelvis. */}
           <g transform="translate(92, 120)">
             <SideShoe far />
-            <g className="hf-fig-joint hf-hinge-shin">
-              <Limb len={-28} wStart={6.4} wEnd={8.4} fill={C.shortsFar} />
-              <g transform="translate(0, -28)">
-                <g className="hf-fig-joint hf-hinge-thigh">
-                  <Limb len={-28} wStart={9} wEnd={11.4} fill={C.shortsFar} />
+            <g transform="skewX(8)">
+              <g className="hf-fig-joint hf-hinge-shin">
+                <Limb len={-28} wStart={6.4} wEnd={8.4} fill={C.shortsFar} />
+                <g transform="translate(0, -28)">
+                  <g className="hf-fig-joint hf-hinge-thigh">
+                    <Limb len={-28} wStart={9} wEnd={10.4} fill={C.shortsFar} />
+                  </g>
                 </g>
               </g>
             </g>
@@ -457,12 +829,13 @@ function renderHumanPattern(pattern: MovementPattern) {
             <polyline points="92,72 94,66 100,68" />
           </g>
 
-          {/* Grounded athletic stance */}
+          {/* The offset rear ankle shares the near leg's pelvis anchor.
+              Both segments retain their 27-unit length. */}
           <g transform="translate(92, 120)">
             <SideShoe far />
-            <g transform="rotate(14)">
+            <g transform="rotate(-8.703)">
               <Limb len={-27} wStart={6.4} wEnd={8.4} fill={C.shortsFar} />
-              <g transform="translate(0, -27) rotate(-32)">
+              <g transform="translate(0, -27) rotate(-12.410)">
                 <Limb len={-27} wStart={9} wEnd={11.5} fill={C.shortsFar} />
               </g>
             </g>
@@ -544,12 +917,12 @@ function renderHumanPattern(pattern: MovementPattern) {
             <g transform="translate(83, 107)">
               {/* Near animated driving leg from hip */}
               <g className="hf-fig-joint hf-plank-near-thigh">
-                <g transform="rotate(78)">
+                <g transform="rotate(79.5)">
                   <Limb len={25} wStart={11.5} wEnd={8.8} fill={C.shorts} />
                   <g transform="translate(0, 25)">
                     <g className="hf-fig-joint hf-plank-near-shin">
                       <Limb len={24} wStart={8.2} wEnd={6.4} fill={C.shorts} />
-                      <g transform="translate(0, 24) rotate(-78)">
+                      <g transform="translate(0, 24) rotate(-79.5)">
                         <SideShoe />
                       </g>
                     </g>
@@ -868,62 +1241,7 @@ function renderHumanPattern(pattern: MovementPattern) {
        11. MOBILITY-SPINE — Quadruped Cat-Cow spinal articulation on mat
        ======================================================================== */
     case 'mobility-spine':
-      return (
-        <g>
-          <FloorMat x={20} width={140} />
-          {/* Up/down spinal mobility arrows */}
-          <g className="hf-fig-guide" stroke={C.blue} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="90" y1="54" x2="90" y2="70" />
-            <polyline points="86,58 90,54 94,58" />
-            <polyline points="86,66 90,70 94,66" />
-          </g>
-
-          {/* Grounded shins & knees */}
-          <g transform="translate(64, 118)">
-            <g transform="rotate(-90)">
-              <Limb len={-24} wStart={7.2} wEnd={5.6} fill={C.shorts} />
-            </g>
-            {/* Thighs vertical to hips */}
-            <Limb len={-27} wStart={8.6} wEnd={11.2} fill={C.shorts} />
-          </g>
-
-          {/* Grounded hands & supporting arms */}
-          <g transform="translate(118, 120)">
-            <ellipse cx="2" cy="0.5" rx="5.5" ry="2.2" fill={C.skin} />
-            <Limb len={-16} wStart={4.6} wEnd={5.2} fill={C.skin} />
-            <g transform="translate(0, -15)">
-              <Limb len={-14} wStart={5.5} wEnd={6.4} fill={C.jersey} />
-            </g>
-          </g>
-
-          {/* Articulated spine: pelvis -> mid-back -> chest -> head */}
-          <g transform="translate(64, 91)">
-            <circle cx="0" cy="0" r="6.8" fill={C.shorts} />
-            <g className="hf-fig-joint hf-spine-mid">
-              {/* Lumbar / lower jersey */}
-              <g transform="rotate(90)">
-                <Limb len={-28} wStart={12.5} wEnd={13.5} fill={C.jersey} />
-              </g>
-              {/* Thoracic / upper chest */}
-              <g transform="translate(27, 0)">
-                <g className="hf-fig-joint hf-spine-chest">
-                  <g transform="rotate(90)">
-                    <Limb len={-27} wStart={13.5} wEnd={12.5} fill={C.jersey} />
-                  </g>
-                  {/* Head articulating at end of spine */}
-                  <g transform="translate(27, 0)">
-                    <g className="hf-fig-joint hf-spine-head">
-                      <g transform="rotate(75)">
-                        <SideHead x={0} y={0} />
-                      </g>
-                    </g>
-                  </g>
-                </g>
-              </g>
-            </g>
-          </g>
-        </g>
-      );
+      return <SpineArticulation enabled={motionEnabled} />;
 
     /* ========================================================================
        12. MOBILITY-HIPS — Deep runner's hip opener & overhead reach
@@ -942,31 +1260,32 @@ function renderHumanPattern(pattern: MovementPattern) {
             strokeLinecap="round"
           />
 
-          {/* Anchored rear shin resting on mat */}
+          {/* Both rear leg segments share the grounded knee joint. */}
           <g transform="translate(56, 118)">
             <g transform="rotate(-90)">
               <Limb len={-24} wStart={7.2} wEnd={5.6} fill={C.shortsFar} />
             </g>
+            <g className="hf-fig-joint hf-hips-rear-thigh">
+              <Limb len={-38.42} wStart={7.2} wEnd={11} fill={C.shortsFar} />
+            </g>
           </g>
 
-          {/* Gliding pelvis + front leg + reaching arm */}
-          <g transform="translate(86, 94)">
-            <g className="hf-fig-joint hf-hips-glide">
-              {/* Rear thigh connecting back toward grounded knee */}
-              <g transform="rotate(52)">
-                <Limb len={34} wStart={11} wEnd={8.4} fill={C.shortsFar} />
-              </g>
-              {/* Front thigh & vertical shin */}
-              <g transform="rotate(-84)">
-                <Limb len={28} wStart={11.5} wEnd={9} fill={C.shorts} />
-              </g>
-              <g transform="translate(27, -2)">
-                <Limb len={28} wStart={8.8} wEnd={6.4} fill={C.shorts} />
-                <g transform="translate(0, 28)">
-                  <SideShoe />
+          {/* Front foot stays on the mat; the knee is the shared end of both segments. */}
+          <g transform="translate(118, 120)">
+            <SideShoe />
+            <g className="hf-fig-joint hf-hips-front-shin">
+              <Limb len={-28} wStart={6.4} wEnd={8.6} fill={C.shorts} />
+              <g transform="translate(0, -28)">
+                <g className="hf-fig-joint hf-hips-front-thigh">
+                  <Limb len={-28} wStart={8.6} wEnd={11.5} fill={C.shorts} />
                 </g>
               </g>
+            </g>
+          </g>
 
+          {/* Gliding pelvis and reaching arm */}
+          <g transform="translate(86, 94)">
+            <g className="hf-fig-joint hf-hips-glide">
               {/* Torso opening upward */}
               <g className="hf-fig-joint hf-hips-torso">
                 <SideTorso />

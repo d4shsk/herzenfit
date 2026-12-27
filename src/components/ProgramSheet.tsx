@@ -239,7 +239,7 @@ export function ProgramSheet({
               {visiblePhases.map((seg) => {
                 const meta = PHASE_META[seg.phase];
                 return (
-                  <div key={seg.phase} className="hf-timeline-legend-item">
+                  <div key={seg.phase} className={`hf-timeline-legend-item ${meta.colorClass}`}>
                     <span className={`hf-legend-dot ${meta.colorClass}`} aria-hidden="true" />
                     <span className="hf-legend-name">{seg.label}</span>
                     <span className="hf-legend-val">
@@ -285,7 +285,7 @@ export function ProgramSheet({
         {phaseGroups.map((group, groupIdx) => {
           const meta = PHASE_META[group.phase];
           return (
-            <div key={`${group.phase}-${groupIdx}`} className="hf-phase-block">
+            <div key={`${group.phase}-${groupIdx}`} className={`hf-phase-block ${meta.colorClass}`}>
               <div className="hf-phase-header">
                 <div className="hf-phase-header-left">
                   <span className={`hf-phase-tick ${meta.colorClass}`} aria-hidden="true" />
@@ -335,7 +335,7 @@ export function ProgramSheet({
                           </div>
 
                           <div className="hf-exercise-figure-box">
-                            <ExerciseFigure pattern={item.exercise.pattern} className="hf-exercise-svg" />
+                            <ExerciseFigure pattern={item.exercise.pattern} exerciseId={item.exercise.id} className="hf-exercise-svg" />
                           </div>
 
                           <div className="hf-exercise-main">
@@ -484,7 +484,7 @@ export function ProgramSheet({
                                       }}
                                     >
                                       <div className="hf-alt-fig">
-                                        <ExerciseFigure pattern={alt.pattern} className="hf-alt-svg" />
+                                        <ExerciseFigure pattern={alt.pattern} exerciseId={alt.id} className="hf-alt-svg" />
                                       </div>
                                       <div className="hf-alt-info">
                                         <div className="hf-alt-name">{alt.name}</div>

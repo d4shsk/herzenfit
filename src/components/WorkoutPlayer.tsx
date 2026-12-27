@@ -759,7 +759,7 @@ export function WorkoutPlayer({
               {exerciseCounterText}
             </span>
             {currentItem && (
-              <span className="hf-player__block-tag">
+              <span className={`hf-player__block-tag phase-${currentItem.phase}`}>
                 {WORKOUT_PHASE_LABELS[currentItem.phase]}
               </span>
             )}
@@ -1018,7 +1018,7 @@ export function WorkoutPlayer({
         >
           {activeExercise && displayedItem && (
             <article
-              className={`hf-player__exercise-card hf-player__exercise-card--${activePhase}`}
+              className={`hf-player__exercise-card hf-player__exercise-card--${activePhase} phase-${displayedItem.phase}`}
             >
               <div className="hf-player__exercise-head">
                 <div className="hf-player__exercise-copy">
@@ -1093,6 +1093,7 @@ export function WorkoutPlayer({
                 <div className="hf-player__figure-frame">
                   <ExerciseFigure
                     pattern={activeExercise.pattern}
+                    exerciseId={activeExercise.id}
                     className="hf-player__figure-svg"
                   />
                 </div>
@@ -1220,7 +1221,7 @@ export function WorkoutPlayer({
                           {item.exercise.name}
                         </span>
                         <span className="hf-player__queue-sub">
-                          <span>{WORKOUT_PHASE_LABELS[item.phase]}</span>
+                          <span className={`hf-player__queue-phase phase-${item.phase}`}>{WORKOUT_PHASE_LABELS[item.phase]}</span>
                           {item.totalRounds > 1 && (
                             <>
                               <span

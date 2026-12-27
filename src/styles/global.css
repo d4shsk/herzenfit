@@ -82,9 +82,11 @@ ol {
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: rgba(243, 241, 234, 0.94);
+  background-color: var(--herzen-blue);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--herzen-blue-hover);
+  color: var(--header-text);
+  box-shadow: 0 3px 12px rgba(37, 75, 165, 0.16);
 }
 
 .hf-header-inner {
@@ -109,7 +111,7 @@ ol {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink-primary);
+  color: var(--header-text);
   flex-shrink: 0;
 }
 
@@ -125,20 +127,20 @@ ol {
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1.1;
-  color: var(--ink-primary);
+  color: var(--header-text);
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
 .hf-brand-slash {
-  color: var(--herzen-blue);
+  color: var(--header-muted);
   font-weight: 700;
 }
 
 .hf-brand-sub {
   font-size: 0.74rem;
-  color: var(--ink-secondary);
+  color: var(--header-muted);
   letter-spacing: 0.01em;
   line-height: 1.2;
 }
@@ -147,7 +149,7 @@ ol {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
-  color: var(--ink-muted);
+  color: var(--header-muted);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -192,6 +194,7 @@ ol {
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.02em;
+  border-color: transparent;
 }
 
 .hf-history-btn {
@@ -200,9 +203,9 @@ ol {
   gap: 8px;
   padding: 7px 12px;
   border-radius: var(--radius-xs);
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-surface);
-  color: var(--ink-primary);
+  border: 1px solid var(--header-border);
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--header-text);
   font-size: 0.84rem;
   font-weight: 500;
   transition:
@@ -211,8 +214,8 @@ ol {
 }
 
 .hf-history-btn:hover {
-  border-color: var(--herzen-blue);
-  background-color: #ffffff;
+  border-color: var(--header-text);
+  background-color: rgba(255, 255, 255, 0.24);
 }
 
 .hf-history-count {
@@ -227,13 +230,25 @@ ol {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg-subtle);
-  color: var(--ink-secondary);
+  background-color: rgba(255, 255, 255, 0.18);
+  color: var(--header-text);
 }
 
 .hf-history-count.has-items {
-  background-color: var(--herzen-blue);
-  color: var(--ink-inverse);
+  background-color: var(--header-text);
+  color: var(--herzen-blue);
+}
+
+.hf-brand-mark img {
+  filter: brightness(0) invert(1);
+}
+
+.hf-header .hf-vline {
+  background-color: var(--header-border);
+}
+
+.hf-header button:focus-visible {
+  outline-color: var(--header-text);
 }
 
 /* ==========================================================================
@@ -376,81 +391,93 @@ ol {
   gap: 10px;
 }
 
+/* Semantic goal palettes */
+.goal-warmup {
+  --goal-accent: var(--herzen-blue);
+  --goal-soft: var(--herzen-blue-soft);
+  --goal-border: var(--herzen-blue-border);
+}
+
+.goal-endurance {
+  --goal-accent: var(--accent-work);
+  --goal-soft: var(--accent-work-soft);
+  --goal-border: var(--accent-work-border);
+}
+
+.goal-strength {
+  --goal-accent: var(--accent-strength);
+  --goal-soft: var(--accent-strength-soft);
+  --goal-border: var(--accent-strength-border);
+}
+
+.goal-stretching {
+  --goal-accent: var(--accent-rest);
+  --goal-soft: var(--accent-rest-soft);
+  --goal-border: var(--accent-rest-border);
+}
+
 .hf-goal-tile {
   position: relative;
   text-align: left;
   padding: 13px 14px 14px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
+  background-color: var(--goal-soft);
+  border: 1px solid var(--goal-border);
+  border-left: 4px solid var(--goal-accent);
   border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
   gap: 6px;
   transition:
     border-color var(--duration-fast) var(--ease-editorial),
-    background-color var(--duration-fast) var(--ease-editorial),
-    transform var(--duration-fast) var(--ease-editorial);
-}
-
-.hf-goal-tile::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 12px;
-  right: 12px;
-  height: 2px;
-  background-color: transparent;
-  transition: background-color var(--duration-fast) var(--ease-editorial);
+    background-color var(--duration-fast) var(--ease-editorial);
 }
 
 .hf-goal-tile:hover {
-  border-color: var(--border-strong);
-  background-color: #ffffff;
+  border-color: var(--goal-accent);
 }
 
 .hf-goal-tile.is-active {
-  border-color: var(--herzen-blue);
-  background-color: #ffffff;
+  border-color: var(--goal-accent);
+  background-color: var(--goal-accent);
   box-shadow: var(--shadow-card);
-}
-
-.hf-goal-tile.is-active::before {
-  background-color: var(--herzen-blue);
 }
 
 .hf-goal-tile-top {
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 2px;
 }
 
 .hf-goal-idx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.hf-goal-tile.is-active .hf-goal-idx {
-  color: var(--herzen-blue);
+  color: var(--goal-accent);
 }
 
 .hf-goal-icon {
-  color: var(--ink-muted);
+  color: #FFFFFF;
+  background-color: var(--goal-accent);
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
   display: flex;
   align-items: center;
-}
-
-.hf-goal-tile.is-active .hf-goal-icon {
-  color: var(--herzen-blue);
+  justify-content: center;
 }
 
 .hf-goal-name {
   font-family: var(--font-body);
   font-size: 0.94rem;
   font-weight: 600;
-  color: var(--ink-primary);
+  color: var(--goal-accent);
   line-height: 1.2;
 }
 
@@ -458,6 +485,16 @@ ol {
   font-size: 0.76rem;
   color: var(--ink-secondary);
   line-height: 1.35;
+}
+
+.hf-goal-tile.is-active .hf-goal-idx,
+.hf-goal-tile.is-active .hf-goal-name,
+.hf-goal-tile.is-active .hf-goal-desc {
+  color: #FFFFFF;
+}
+
+.hf-goal-tile.is-active .hf-goal-icon {
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 /* 02 / Fitness Level Segmented Control */
@@ -491,9 +528,9 @@ ol {
 }
 
 .hf-segmented-btn.is-active {
-  background-color: var(--bg-surface);
-  border-color: var(--border-strong);
-  color: var(--ink-primary);
+  background-color: var(--herzen-blue);
+  border-color: var(--herzen-blue);
+  color: var(--ink-inverse);
   font-weight: 600;
   box-shadow: var(--shadow-hairline);
 }
@@ -536,8 +573,8 @@ ol {
 }
 
 .hf-duration-btn.is-active {
-  background-color: var(--bg-ink);
-  border-color: var(--bg-ink);
+  background-color: var(--herzen-blue);
+  border-color: var(--herzen-blue);
   color: var(--ink-inverse);
 }
 
@@ -802,6 +839,7 @@ ol {
   padding: var(--space-6) var(--space-8);
   border-bottom: 1px solid var(--border-hairline);
   background-color: #ffffff;
+  background: linear-gradient(180deg, var(--herzen-blue-soft) 0%, var(--bg-surface) 155px);
 }
 
 .hf-sheet-top-bar {
@@ -824,11 +862,12 @@ ol {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--herzen-blue);
-  background-color: var(--herzen-blue-soft);
+  color: var(--ink-inverse);
+  background-color: var(--herzen-blue);
   border: 1px solid var(--herzen-blue-border);
   padding: 3px 8px;
   border-radius: var(--radius-xs);
+  border-color: var(--herzen-blue);
 }
 
 .hf-protocol-label {
@@ -929,8 +968,8 @@ ol {
 }
 
 .hf-timeline-bar {
-  height: 8px;
-  border-radius: 3px;
+  height: 14px;
+  border-radius: var(--radius-xs);
   overflow: hidden;
   display: flex;
   gap: 3px;
@@ -941,30 +980,32 @@ ol {
   height: 100%;
   border-radius: 2px;
   transition: width 280ms var(--ease-editorial);
+  background-color: var(--phase-accent);
 }
 
-.hf-timeline-seg.phase-warmup,
-.hf-legend-dot.phase-warmup,
-.hf-phase-tick.phase-warmup {
-  background-color: var(--herzen-blue);
+/* Shared phase colors used in the plan, player, and results. */
+.phase-warmup {
+  --phase-accent: var(--herzen-blue);
+  --phase-soft: var(--herzen-blue-soft);
+  --phase-border: var(--herzen-blue-border);
 }
 
-.hf-timeline-seg.phase-main,
-.hf-legend-dot.phase-main,
-.hf-phase-tick.phase-main {
-  background-color: var(--accent-work);
+.phase-main {
+  --phase-accent: var(--accent-work);
+  --phase-soft: var(--accent-work-soft);
+  --phase-border: var(--accent-work-border);
 }
 
-.hf-timeline-seg.phase-cooldown,
-.hf-legend-dot.phase-cooldown,
-.hf-phase-tick.phase-cooldown {
-  background-color: var(--accent-rest);
+.phase-cooldown {
+  --phase-accent: var(--accent-rest);
+  --phase-soft: var(--accent-rest-soft);
+  --phase-border: var(--accent-rest-border);
 }
 
 .hf-timeline-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 20px;
+  gap: 8px;
 }
 
 .hf-timeline-legend-item {
@@ -972,25 +1013,31 @@ ol {
   align-items: center;
   gap: 7px;
   font-size: 0.78rem;
+  padding: 7px 10px;
+  background-color: var(--phase-soft);
+  border: 1px solid var(--phase-border);
+  border-radius: var(--radius-xs);
+  flex-wrap: wrap;
 }
 
 .hf-legend-dot {
-  width: 8px;
-  height: 8px;
+  width: 11px;
+  height: 11px;
   border-radius: 2px;
   flex-shrink: 0;
+  background-color: var(--phase-accent);
 }
 
 .hf-legend-name {
-  font-weight: 500;
-  color: var(--ink-primary);
+  font-weight: 600;
+  color: var(--phase-accent);
 }
 
 .hf-legend-val {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
-  color: var(--ink-muted);
+  color: var(--phase-accent);
 }
 
 /* Coaching Notes Strip */
@@ -1000,8 +1047,8 @@ ol {
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  background-color: var(--bg-surface);
-  border-left: 2px solid var(--herzen-blue);
+  background-color: var(--herzen-blue-soft);
+  border-left: 3px solid var(--herzen-blue);
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
   margin-bottom: var(--space-5);
 }
@@ -1036,9 +1083,9 @@ ol {
   justify-content: center;
   gap: 10px;
   padding: 13px 24px;
-  background-color: var(--bg-ink);
+  background-color: var(--herzen-blue);
   color: var(--ink-inverse);
-  border: 1px solid var(--bg-ink);
+  border: 1px solid var(--herzen-blue);
   border-radius: var(--radius-sm);
   font-size: 0.92rem;
   font-weight: 600;
@@ -1050,8 +1097,8 @@ ol {
 }
 
 .hf-btn-primary:hover {
-  background-color: var(--herzen-blue);
-  border-color: var(--herzen-blue);
+  background-color: var(--herzen-blue-hover);
+  border-color: var(--herzen-blue-hover);
 }
 
 .hf-btn-primary:active {
@@ -1065,8 +1112,8 @@ ol {
   gap: 8px;
   padding: 12px 18px;
   background-color: var(--bg-surface);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-strong);
+  color: var(--herzen-blue);
+  border: 1px solid var(--herzen-blue-border);
   border-radius: var(--radius-sm);
   font-size: 0.88rem;
   font-weight: 500;
@@ -1076,8 +1123,8 @@ ol {
 }
 
 .hf-btn-secondary:hover {
-  border-color: var(--ink-primary);
-  background-color: #ffffff;
+  border-color: var(--herzen-blue);
+  background-color: var(--herzen-blue-soft);
 }
 
 /* ==========================================================================
@@ -1103,20 +1150,27 @@ ol {
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--border-hairline);
+  border-bottom: none;
+  background-color: var(--phase-accent);
+  color: var(--ink-inverse);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
 }
 
 .hf-phase-header-left {
   display: flex;
   align-items: center;
   gap: 9px;
+  flex-wrap: wrap;
 }
 
 .hf-phase-tick {
   width: 4px;
-  height: 16px;
+  height: 20px;
   border-radius: 1px;
   flex-shrink: 0;
+  background-color: currentColor;
 }
 
 .hf-phase-code {
@@ -1124,21 +1178,24 @@ ol {
   font-size: 0.69rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--ink-muted);
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 3px 6px;
+  border-radius: var(--radius-xs);
 }
 
 .hf-phase-title {
   font-family: var(--font-body);
   font-size: 0.94rem;
   font-weight: 600;
-  color: var(--ink-primary);
+  color: inherit;
 }
 
 .hf-phase-meta {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
-  color: var(--ink-muted);
+  color: inherit;
 }
 
 .hf-exercise-list {
@@ -1204,7 +1261,7 @@ ol {
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--phase-accent);
 }
 
 .hf-exercise-figure-box {
@@ -1212,14 +1269,15 @@ ol {
   height: 84px;
   border-radius: var(--radius-xs);
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--phase-border);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 3px;
-  color: var(--ink-primary);
+  color: var(--phase-accent);
   flex-shrink: 0;
   overflow: hidden;
+  background: var(--phase-soft);
 }
 
 .hf-exercise-svg {
@@ -1689,7 +1747,7 @@ ol {
     justify-content: space-between;
     gap: 12px;
     padding: 10px var(--space-4);
-    background-color: rgba(250, 249, 245, 0.96);
+    background-color: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(10px);
     border-top: 1px solid var(--border-strong);
     box-shadow: 0 -4px 16px rgba(17, 21, 28, 0.07);
@@ -1722,8 +1780,8 @@ ol {
     gap: 8px;
     padding: 11px 20px;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--bg-ink);
-    background-color: var(--bg-ink);
+    border: 1px solid var(--herzen-blue);
+    background-color: var(--herzen-blue);
     color: var(--ink-inverse);
     font-size: 0.88rem;
     font-weight: 600;
