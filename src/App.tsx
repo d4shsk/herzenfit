@@ -3,16 +3,18 @@ import { Play } from 'lucide-react';
 import type {
   CompletedSession,
   Exercise,
-  GeneratedWorkout,
   WorkoutConfig,
 } from './types/workout';
 import {
+  applyRhythm,
   generateWorkout,
+  regenerateWorkout,
   getMatchingExerciseCount,
   replaceWorkoutItem,
 } from './engine/generator';
 import {
   clearHistory,
+  configForSession,
   loadHistory,
   loadLastConfig,
   saveCompletedSession,
@@ -33,21 +35,6 @@ const DEFAULT_CONFIG: WorkoutConfig = {
   dormMode: false,
 };
 
-function sanitizeConfig(raw: WorkoutConfig | null): WorkoutConfig {
-  if (!raw || typeof raw !== 'object') return DEFAULT_CONFIG;
-  return {
-    goal: raw.goal ?? DEFAULT_CONFIG.goal,
-    level: raw.level ?? DEFAULT_CONFIG.level,
-    durationMinutes: raw.durationMinutes ?? DEFAULT_CONFIG.durationMinutes,
-    equipment:
-      Array.isArray(raw.equipment) && raw.equipment.length > 0
-        ? raw.equipment
-        : ['none'],
-    constraints: Array.isArray(raw.constraints) ? raw.constraints : [],
-    dormMode: Boolean(raw.dormMode),
-  };
-}
-
 function formatMMSS(totalSec: number): string {
   const safe = Math.max(0, Math.round(totalSec));
   const mins = Math.floor(safe / 60);
@@ -56,11 +43,10 @@ function formatMMSS(totalSec: number): string {
 }
 
 export default function App() {
-  const [config, setConfig] = useState<WorkoutConfig>(() =>
-    sanitizeConfig(loadLastConfig())
-  );
-  const [seed, setSeed] = useState<number>(1);
-  const [customWorkout, setCustomWorkout] = useState<GeneratedWorkout | null>(null);
+  const [config, setConfig] = useState<WorkoutConfig>(() => loadLastConfig() ?? DEFAULT_CONFIG);
+  const [seed, setSeed] = useState(1);
+  const [pinned, setPinned] = useState<Set<number>>(() => new Set());
+  const [plan, setPlan] = useState(() => generateWorkout({ ...config, rhythm: 'standard' }));
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
   const [sessions, setSessions] = useState<CompletedSession[]>(() => loadHistory());
@@ -69,38 +55,27 @@ export default function App() {
     saveLastConfig(config);
   }, [config]);
 
-  const generatedWorkout = useMemo(
-    () => generateWorkout(config, seed),
-    [config, seed]
-  );
-
-  // Use customized workout (after exercise swaps) if it belongs to current generation
-  const activeWorkout = customWorkout ?? generatedWorkout;
+  const activeWorkout = useMemo(() => applyRhythm(plan, config.rhythm), [plan, config.rhythm]);
 
   const matchingCount = useMemo(
     () => getMatchingExerciseCount(config),
     [config]
   );
 
-  const handleConfigChange = useCallback((next: WorkoutConfig) => {
+  const handleConfigChange = (next: WorkoutConfig) => {
     setConfig(next);
-    setCustomWorkout(null);
-  }, []);
+    setPlan(generateWorkout({ ...next, rhythm: 'standard' }, seed));
+    setPinned(new Set());
+  };
 
-  const handleRegenerate = useCallback(() => {
-    setSeed((prev) => prev + 1);
-    setCustomWorkout(null);
-  }, []);
+  const handleRegenerate = () => {
+    setSeed(seed + 1);
+    setPlan(regenerateWorkout(plan, seed + 1, pinned));
+  };
 
-  const handleReplaceExercise = useCallback(
-    (instanceId: string, newExercise: Exercise) => {
-      setCustomWorkout((prev) => {
-        const base = prev ?? generatedWorkout;
-        return replaceWorkoutItem(base, instanceId, newExercise);
-      });
-    },
-    [generatedWorkout]
-  );
+  const handleReplaceExercise = (instanceId: string, exercise: Exercise) => {
+    setPlan(replaceWorkoutItem(plan, instanceId, exercise));
+  };
 
   const handleCompleteSession = useCallback((session: CompletedSession) => {
     const updated = saveCompletedSession(session);
@@ -125,12 +100,20 @@ export default function App() {
           config={config}
           onChange={handleConfigChange}
           matchingCount={matchingCount}
+          onRhythmChange={(rhythm) => setConfig({ ...config, rhythm })}
         />
 
         <ProgramSheet
           workout={activeWorkout}
           onStart={() => setIsPlaying(true)}
           onRegenerate={handleRegenerate}
+          pinned={pinned}
+          onTogglePin={(index) => {
+            const next = new Set(pinned);
+            if (next.has(index)) next.delete(index);
+            else next.add(index);
+            setPinned(next);
+          }}
           onReplaceExercise={handleReplaceExercise}
         />
       </main>
@@ -185,6 +168,12 @@ export default function App() {
         onClose={() => setIsHistoryOpen(false)}
         sessions={sessions}
         onClear={handleClearHistory}
+        onImport={setSessions}
+        onRepeat={(session) => {
+          handleConfigChange(configForSession(session));
+          setIsHistoryOpen(false);
+          document.querySelector('.hf-builder')?.scrollIntoView({ block: 'start' });
+        }}
       />
     </div>
   );

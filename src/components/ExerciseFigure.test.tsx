@@ -1,8 +1,47 @@
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ExerciseFigure } from './ExerciseFigure';
+import { EXERCISES } from '../data/exercises';
+import { BuilderIcon } from './BuilderIcons';
 
 describe('exercise-specific illustrations', () => {
+  it.each([
+    ['burpees-classic', 'hf-jack-body'],
+    ['skater-hops', 'hf-jack-body'],
+    ['wall-angel-isometric', 'hf-pull-torso-breath', 'wall'],
+    ['bottles-lateral-raises', 'hf-push-body', 'bottle'],
+    ['pike-pushups', 'hf-push-body'],
+    ['band-pull-aparts', 'hf-pull-torso-breath', 'band'],
+    ['band-seated-row', 'hf-pull-torso-breath', 'band'],
+    ['chair-step-ups-tempo', 'hf-lunge-torso', 'chair'],
+    ['chair-incline-pushups', 'hf-push-body', 'chair'],
+    ['chair-box-squat', 'hf-squat-torso', 'chair'],
+    ['hamstring-hinge-stretch', 'hf-strlow-torso'],
+    ['butterfly-groin-stretch', 'hf-strlow-torso'],
+    ['chest-doorway-opener', 'hf-strup-torso'],
+    ['mat-bicycle-crunches', 'hf-core-narm'],
+  ])('renders connected movement for %s without the generic pose', (id, fallback, prop?: string) => {
+    const exercise = EXERCISES.find((e) => e.id === id)!;
+    const markup = renderToStaticMarkup(<ExerciseFigure pattern={exercise.pattern} exerciseId={id} />);
+    expect(markup).toContain('viewBox="0 0 180 140"');
+    expect(markup).toContain('<animateTransform');
+    expect(markup).not.toContain(fallback);
+    expect(markup).not.toMatch(/scaleY|NaN|Infinity|hf-fig-joint/);
+    if (prop) expect(markup).toContain(`data-prop="${prop}"`);
+  });
+
+  it('uses ten distinct decorative builder drawings in the parent color', () => {
+    const names = ['warmup', 'strength', 'stretching', 'endurance', 'none', 'chair',
+      'dumbbells', 'resistance-band', 'water-bottles', 'mat'] as const;
+    const icons = names.map((name) => renderToStaticMarkup(<BuilderIcon name={name} size={16} />));
+    expect(new Set(icons).size).toBe(10);
+    for (const icon of icons) {
+      expect(icon).toContain('aria-hidden="true"');
+      expect(icon).toContain('viewBox="0 0 24 24"');
+      expect(icon).toContain('currentColor');
+    }
+  });
+
   it('renders the forearm plank without any moving joints or guide animation', () => {
     const markup = renderToStaticMarkup(<ExerciseFigure pattern="core-plank" exerciseId="forearm-plank" />);
     expect(markup).not.toContain('<animate');

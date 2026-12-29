@@ -6,6 +6,7 @@ import type {
   WorkoutConfig,
   WorkoutGoal,
 } from '../types/workout';
+import { DURATIONS } from '../types/workout';
 
 const HISTORY_STORAGE_KEY = 'herzenfit:history:v1';
 const LAST_CONFIG_STORAGE_KEY = 'herzenfit:last-config:v1';
@@ -53,7 +54,7 @@ const VALID_CONSTRAINTS: ReadonlySet<string> = new Set<Constraint>([
 const ISO_DATE_RE =
   /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2}))?$/;
 
-const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/g;
+const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g;
 
 function getSafeLocalStorage(): Storage | null {
   try {
@@ -79,7 +80,7 @@ function sanitizeBoundedString(value: unknown, maxLen: number): string | null {
     return null;
   }
   const cleaned = value.replace(CONTROL_CHARS_RE, '').trim();
-  if (cleaned.length === 0) {
+  if (!cleaned || /[<>]/.test(cleaned)) {
     return null;
   }
   return cleaned.slice(0, maxLen);
@@ -96,7 +97,8 @@ function isValidIsoDate(value: unknown): value is string {
   if (!ISO_DATE_RE.test(trimmed)) {
     return false;
   }
-  return !Number.isNaN(Date.parse(trimmed));
+  const day = trimmed.slice(0, 10);
+  return !Number.isNaN(Date.parse(trimmed)) && new Date(day).toISOString().startsWith(day);
 }
 
 function sanitizeNonNegativeInt(
@@ -163,7 +165,10 @@ function sanitizeSession(raw: unknown): CompletedSession | null {
     return null;
   }
 
+  const config = sanitizeConfig(readOwn(raw, 'config'));
   return {
+    ...(config && config.goal === goal && config.level === level && config.dormMode === dormMode
+      ? { config } : {}),
     id,
     completedAt: completedAtRaw.trim(),
     title,
@@ -187,6 +192,7 @@ function sanitizeConfig(raw: unknown): WorkoutConfig | null {
   const durationRaw = readOwn(raw, 'durationMinutes');
   const equipmentRaw = readOwn(raw, 'equipment');
   const constraintsRaw = readOwn(raw, 'constraints');
+  const rhythm = readOwn(raw, 'rhythm');
   const dormMode = readOwn(raw, 'dormMode');
 
   if (
@@ -228,7 +234,97 @@ function sanitizeConfig(raw: unknown): WorkoutConfig | null {
     equipment,
     constraints: Array.from(constraintSet),
     dormMode,
+    ...(rhythm === 'standard' || rhythm === 'gentle' || rhythm === 'dense' ? { rhythm } : {}),
   };
+}
+
+export function configForSession(session: CompletedSession): WorkoutConfig {
+  const { config, durationSec, goal, level, dormMode } = session;
+  const minutes = config?.durationMinutes ?? durationSec / 60;
+  const durationMinutes = DURATIONS.reduce((best, value) =>
+    Math.abs(value - minutes) < Math.abs(best - minutes) ? value : best
+  );
+  const constraints = new Set(config?.constraints);
+  if (dormMode) {
+    constraints.add('quiet');
+    constraints.add('no-jumps');
+    constraints.add('small-space');
+  }
+  return {
+    goal, level, dormMode, durationMinutes, constraints: [...constraints],
+    equipment: config?.equipment ?? ['none'], rhythm: config?.rhythm ?? 'standard',
+  };
+}
+
+function localDay(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function historyActivity(sessions: CompletedSession[], now = new Date()) {
+  const counts = new Map<string, number>();
+  for (const { completedAt } of sessions) {
+    const key = completedAt.length === 10 ? completedAt : localDay(new Date(completedAt));
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  // Calendar days instead of 24-hour offsets across daylight saving transitions.
+  const dayAgo = (n: number) => localDay(
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 12)
+  );
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const date = dayAgo(13 - i);
+    return { date, count: counts.get(date) ?? 0 };
+  });
+  let streak = 0;
+  const offset = counts.has(dayAgo(0)) ? 0 : 1;
+  while (counts.has(dayAgo(streak + offset))) streak++;
+  return { streak, days };
+}
+
+export function exportHistory(sessions: CompletedSession[], now = new Date()) {
+  return {
+    filename: `herzenfit-history-${localDay(now)}.json`,
+    json: JSON.stringify(sessions.map(sanitizeSession).filter(Boolean), null, 2),
+  };
+}
+
+export function importHistory(json: string) {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    throw new Error('Не удалось прочитать JSON. Проверьте содержимое файла.');
+  }
+  if (!Array.isArray(raw)) throw new Error('В файле должен быть список тренировок.');
+  const existing = loadHistory();
+  const ids = new Set(existing.map((session) => session.id));
+  const candidates: CompletedSession[] = [];
+  let invalid = 0;
+  for (const entry of raw) {
+    const session = sanitizeSession(entry);
+    if (!session) {
+      invalid++;
+    } else if (!ids.has(session.id)) {
+      candidates.push(session);
+      ids.add(session.id);
+    }
+  }
+  if (invalid && invalid === raw.length) throw new Error('В файле нет корректных записей.');
+  const newestFirst = (a: CompletedSession, b: CompletedSession) =>
+    Date.parse(b.completedAt) - Date.parse(a.completedAt);
+  const added = candidates.sort(newestFirst).slice(0, MAX_HISTORY_ITEMS - existing.length);
+  const sessions = [...existing, ...added].sort(newestFirst);
+  if (added.length) {
+    const storage = getSafeLocalStorage();
+    try {
+      if (!storage) throw new Error();
+      storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(sessions));
+    } catch {
+      throw new Error('Не удалось сохранить журнал. Проверьте доступ к хранилищу браузера.');
+    }
+  }
+  return { sessions, added: added.length, invalid, overflow: candidates.length - added.length };
 }
 
 export function loadHistory(): CompletedSession[] {

@@ -9,7 +9,9 @@ import type {
 } from '../types/workout';
 import {
   LABEL_MAPS,
+  applyRhythm,
   generateWorkout,
+  regenerateWorkout,
   getAlternativeExercises,
   getMatchingExerciseCount,
   replaceWorkoutItem,
@@ -30,6 +32,47 @@ function makeConfig(overrides: Partial<WorkoutConfig> = {}): WorkoutConfig {
     ...overrides,
   };
 }
+
+describe('intervals and pinned positions', () => {
+  it('changes only the interval split and keeps phase totals and the final zero rest', () => {
+    for (const goal of ALL_GOALS) {
+      const base = generateWorkout(makeConfig({ goal }));
+      const gentle = generateWorkout(makeConfig({ goal, rhythm: 'gentle' }));
+      const dense = applyRhythm(base, 'dense');
+      expect(gentle.totalWorkSec).toBeLessThan(base.totalWorkSec);
+      expect(dense.totalWorkSec).toBeGreaterThan(base.totalWorkSec);
+      for (const plan of [gentle, dense]) {
+        expect(plan.phaseBreakdown).toEqual(base.phaseBreakdown);
+        expect(plan.totalWorkSec + plan.totalRestSec).toBe(plan.totalDurationSec);
+        expect(plan.totalDurationSec).toBe(base.totalDurationSec);
+        plan.items.forEach((item, index) => {
+          expect(item.exercise.id).toBe(base.items[index].exercise.id);
+          expect(Math.abs(item.workSec - base.items[index].workSec)).toBeLessThanOrEqual(5);
+          expect(item.workSec).toBeGreaterThanOrEqual(item.phase === 'cooldown' ? 30 : 25);
+          if (index === plan.items.length - 1 || base.items[index].restSec === 0) expect(item.restSec).toBe(0);
+          else expect(item.restSec).toBeGreaterThanOrEqual(item.phase === 'main' ? 10 : 5);
+        });
+      }
+    }
+  });
+
+  it('retains individual positions and substitutions across multiple seeds and round sizes', () => {
+    const original = generateWorkout(makeConfig({ durationMinutes: 30, equipment: ['chair'] }));
+    const index = original.items.findIndex((item) => item.phase === 'main');
+    const replacement = getAlternativeExercises(original.items[index].exercise.id, original.config)[0];
+    const initial = replaceWorkoutItem(original, original.items[index].instanceId, replacement);
+    const pins = new Set([0, index, initial.items.length - 1]);
+    let updated = initial;
+    for (let seed = 2; seed < 10; seed++) {
+      updated = regenerateWorkout(updated, seed, pins);
+      for (const i of pins) expect(updated.items[i]).toEqual(initial.items[i]);
+      expect(updated.items).toHaveLength(initial.items.length);
+      expect(updated.totalDurationSec).toBe(initial.totalDurationSec);
+      expect(updated.items.map((item) => item.exercise.id)).not.toEqual(initial.items.map((item) => item.exercise.id));
+    }
+    expect(regenerateWorkout(updated, 11, new Set())).toEqual(generateWorkout(initial.config, 11));
+  });
+});
 
 describe('EXERCISES catalog integrity', () => {
   it('contains at least 48 distinct exercises with unique IDs and complete Russian coaching data', () => {

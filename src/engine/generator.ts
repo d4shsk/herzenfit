@@ -5,6 +5,7 @@ import type {
   Exercise,
   FitnessLevel,
   GeneratedWorkout,
+  IntervalRhythm,
   MovementPattern,
   WorkoutConfig,
   WorkoutGoal,
@@ -124,6 +125,7 @@ export function sanitizeConfig(raw: WorkoutConfig): WorkoutConfig {
   const dormMode = Boolean(safe.dormMode);
 
   return {
+    rhythm: safe.rhythm === 'gentle' || safe.rhythm === 'dense' ? safe.rhythm : 'standard',
     goal,
     level,
     durationMinutes,
@@ -522,6 +524,30 @@ function makeItem(
   };
 }
 
+function boundsFor(phase: WorkoutPhase) {
+  if (phase === 'warmup') return { minWork: 25, maxWork: 60, minRest: 5, maxRest: 15 };
+  if (phase === 'cooldown') return { minWork: 30, maxWork: 70, minRest: 5, maxRest: 15 };
+  return { minWork: 25, maxWork: 65, minRest: 10, maxRest: 30 };
+}
+
+function adjustInterval(item: WorkoutItem, rhythm: IntervalRhythm = 'standard'): WorkoutItem {
+  if (rhythm === 'standard' || !item.restSec) return item;
+  const { minWork, maxWork, minRest, maxRest } = boundsFor(item.phase);
+  const shift = rhythm === 'dense'
+    ? Math.max(0, Math.min(5, item.restSec - minRest, maxWork - item.workSec))
+    : -Math.max(0, Math.min(5, item.workSec - minWork, maxRest - item.restSec));
+  return { ...item, workSec: item.workSec + shift, restSec: item.restSec - shift };
+}
+
+// Always derive the display and player intervals from an unmodified standard plan.
+export function applyRhythm(base: GeneratedWorkout, rhythm: IntervalRhythm = 'standard') {
+  return recalculateWorkoutMetrics({
+    ...base,
+    config: { ...base.config, rhythm },
+    items: base.items.map((item) => adjustInterval(item, rhythm)),
+  });
+}
+
 /**
  * Fine-tunes item workSec/restSec within physiological bounds so totalDurationSec
  * matches targetSec accurately (always well within ±10%).
@@ -534,12 +560,6 @@ function tuneItemsToTargetDuration(items: WorkoutItem[], targetSec: number): voi
 
   const currentTotal = () =>
     items.reduce((sum, item) => sum + item.workSec + item.restSec, 0);
-
-  const boundsFor = (phase: WorkoutPhase) => {
-    if (phase === 'warmup') return { minWork: 25, maxWork: 60, minRest: 5, maxRest: 15 };
-    if (phase === 'cooldown') return { minWork: 30, maxWork: 70, minRest: 5, maxRest: 15 };
-    return { minWork: 25, maxWork: 65, minRest: 10, maxRest: 30 };
-  };
 
   let diff = targetSec - currentTotal();
   if (Math.abs(diff) <= Math.min(25, targetSec * 0.04)) return;
@@ -945,9 +965,38 @@ export function generateWorkout(
       equipment: [...config.equipment],
       constraints: [...config.constraints],
     },
-    items,
+    items: items.map((item) => adjustInterval(item, config.rhythm)),
     notes,
   });
+}
+
+export function regenerateWorkout(
+  previous: GeneratedWorkout,
+  seed: number,
+  pinned: ReadonlySet<number>,
+): GeneratedWorkout {
+  const fresh = generateWorkout(previous.config, seed);
+  if (!pinned.size) return fresh;
+
+  // The number of rounds can change with the seed. Keep the existing slots and
+  // their timings, filling each round from the new phase without repeating pins.
+  const used = new Map<string, Set<string>>();
+  const roundKey = (item: WorkoutItem) => `${item.phase}-${item.roundIndex}`;
+  previous.items.forEach((item, index) => {
+    const key = roundKey(item);
+    if (!used.has(key)) used.set(key, new Set());
+    if (pinned.has(index)) used.get(key)!.add(item.exercise.id);
+  });
+  const items = previous.items.map((slot, index) => {
+    if (pinned.has(index)) return slot;
+    const seen = used.get(roundKey(slot))!;
+    const matches = (item: WorkoutItem) => item.phase === slot.phase && !seen.has(item.exercise.id);
+    const choice = fresh.items.find(matches) ?? previous.items.find(matches) ?? slot;
+    seen.add(choice.exercise.id);
+    return makeItem(choice.exercise, slot.phase, previous.config.level, slot.roundIndex,
+      slot.totalRounds, index + 1, slot.workSec, slot.restSec);
+  });
+  return recalculateWorkoutMetrics({ ...fresh, items });
 }
 
 export function getAlternativeExercises(
@@ -1014,13 +1063,13 @@ export function replaceWorkoutItem(
 
   const updatedItems = workout.items.map((item, i) => {
     if (i !== idx) return item;
-    return {
+    return adjustInterval({
       ...item,
       exercise: newExercise,
       workSec: newExercise.defaultWorkSec[level],
       restSec: isLast ? 0 : newExercise.defaultRestSec[level],
       repsHint: newExercise.recommendedReps?.[level],
-    };
+    }, safeConfig.rhythm);
   });
 
   return recalculateWorkoutMetrics({

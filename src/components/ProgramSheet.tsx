@@ -6,7 +6,9 @@ import {
   Clock,
   Flame,
   Info,
+  Pin,
   Play,
+  Printer,
   RefreshCw,
   Repeat,
   Wind,
@@ -28,6 +30,8 @@ export interface ProgramSheetProps {
   workout: GeneratedWorkout;
   onStart: () => void;
   onRegenerate: () => void;
+  pinned: ReadonlySet<number>;
+  onTogglePin: (index: number) => void;
   onReplaceExercise: (instanceId: string, newExercise: Exercise) => void;
 }
 
@@ -83,6 +87,8 @@ export function ProgramSheet({
   workout,
   onStart,
   onRegenerate,
+  pinned,
+  onTogglePin,
   onReplaceExercise,
 }: ProgramSheetProps) {
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
@@ -155,6 +161,12 @@ export function ProgramSheet({
       aria-label="Комплекс упражнений"
     >
       {/* Editorial Protocol Header */}
+      <header className="hf-print-heading">
+        <strong>HERZEN / FIT · РГПУ им. А. И. Герцена</strong>
+        <h2>{workout.title}</h2>
+        <p>{workout.code} — {formatMMSS(workout.totalDurationSec)} — {workout.items.length} упр.</p>
+        <p>{visiblePhases.map((p) => `${p.label} ${formatMMSS(p.durationSec)}`).join(' / ')}</p>
+      </header>
       <div className="hf-sheet-header">
         <div className="hf-sheet-top-bar">
           <div className="hf-protocol-id-group">
@@ -282,6 +294,10 @@ export function ProgramSheet({
             <RefreshCw size={15} strokeWidth={2} />
             <span>Пересобрать</span>
           </button>
+          <button type="button" className="hf-btn-secondary" onClick={() => window.print()}>
+            <Printer size={15} aria-hidden="true" />
+            <span>Печать / PDF</span>
+          </button>
         </div>
       </div>
 
@@ -307,6 +323,7 @@ export function ProgramSheet({
                 {group.items.map(({ item, globalIndex }, idxInGroup) => {
                   const isExpanded = Boolean(expandedIds[item.instanceId]);
                   const isReplacing = replacingId === item.instanceId;
+                  const isPinned = pinned.has(globalIndex - 1);
                   const prevInGroup = idxInGroup > 0 ? group.items[idxInGroup - 1].item : null;
                   const showRoundBanner =
                     item.totalRounds > 1 &&
@@ -336,8 +353,17 @@ export function ProgramSheet({
                         }`}
                       >
                         <div className="hf-exercise-row">
-                          <div className="hf-exercise-index" aria-label={`Упражнение ${globalIndex}`}>
-                            {formatIndex(globalIndex)}
+                          <div className="hf-position">
+                            <span className="hf-exercise-index" aria-label={`Упражнение ${globalIndex}`}>
+                              {formatIndex(globalIndex)}
+                            </span>
+                            <button type="button" className="hf-pin"
+                              aria-label={`Закрепить упражнение ${globalIndex}. ${item.exercise.name}`}
+                              aria-pressed={isPinned}
+                              title={isPinned ? 'Открепить' : 'Сохранить на этом месте при пересборке'}
+                              onClick={() => onTogglePin(globalIndex - 1)}>
+                              <Pin size={15} aria-hidden="true" fill={isPinned ? 'currentColor' : 'none'} />
+                            </button>
                           </div>
 
                           <div className="hf-exercise-figure-box">
@@ -374,6 +400,9 @@ export function ProgramSheet({
                                 <span className="hf-spec-pill spec-reps">{item.repsHint}</span>
                               )}
                             </div>
+                            <p className="hf-print-tips">
+                              {item.exercise.technique.slice(0, 2).join(' ')} <b>Дыхание.</b> {item.exercise.breathing}
+                            </p>
                           </div>
 
                           <div className="hf-exercise-controls">

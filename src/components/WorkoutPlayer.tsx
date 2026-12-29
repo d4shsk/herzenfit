@@ -121,6 +121,41 @@ export function WorkoutPlayer({
   pauseBeforeEachRef.current = pauseBeforeEach;
   onCompleteRef.current = onComplete;
 
+  const timerRunning = !isPaused && !showExitConfirm &&
+    (state.phase === 'work' || state.phase === 'rest');
+  useEffect(() => {
+    if (!timerRunning || !navigator.wakeLock) return;
+    let lock: WakeLockSentinel | undefined;
+    let requestId = 0;
+    const release = () => {
+      requestId++;
+      void lock?.release().catch(() => {});
+      lock = undefined;
+    };
+    const update = async () => {
+      if (document.visibilityState !== 'visible') {
+        release();
+        return;
+      }
+      if (lock && !lock.released) return;
+      const id = ++requestId;
+      try {
+        const acquired = await navigator.wakeLock.request('screen');
+        // A pause, exit or visibility change can win the race with request().
+        if (id !== requestId) await acquired.release();
+        else lock = acquired;
+      } catch {
+        // Optional capability, e.g. unavailable in power-saving mode.
+      }
+    };
+    void update();
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      document.removeEventListener('visibilitychange', update);
+      release();
+    };
+  }, [timerRunning]);
+
   // Lock body scroll while fullscreen player is mounted
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -151,6 +186,7 @@ export function WorkoutPlayer({
       goal: workout.config.goal,
       level: workout.config.level,
       dormMode: workout.config.dormMode,
+      config: workout.config,
       durationSec: Math.max(1, Math.round(elapsedActiveMsRef.current / 1000)),
       completedExercises: Math.max(
         1,

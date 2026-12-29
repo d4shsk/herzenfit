@@ -67,6 +67,13 @@ export function playCue(
   muted: boolean,
   softMode = false
 ): void {
+  if ((muted || softMode) && typeof navigator !== 'undefined') {
+    try {
+      navigator.vibrate?.(type === 'tick' ? 18 : type === 'finish' ? [55, 55, 55] : 40);
+    } catch {
+      // Haptics may be blocked by browser permissions.
+    }
+  }
   if (muted) {
     return;
   }

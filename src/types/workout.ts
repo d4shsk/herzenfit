@@ -2,6 +2,10 @@ export type WorkoutGoal = 'warmup' | 'endurance' | 'strength' | 'stretching';
 
 export type FitnessLevel = 'beginner' | 'intermediate' | 'advanced';
 
+export type IntervalRhythm = 'gentle' | 'standard' | 'dense';
+
+export const DURATIONS = [10, 15, 20, 30, 45];
+
 export type Equipment =
   | 'none'
   | 'mat'
@@ -66,6 +70,7 @@ export interface Exercise {
 }
 
 export interface WorkoutConfig {
+  rhythm?: IntervalRhythm;
   goal: WorkoutGoal;
   level: FitnessLevel;
   durationMinutes: number;
@@ -105,6 +110,7 @@ export interface GeneratedWorkout {
 }
 
 export interface CompletedSession {
+  config?: WorkoutConfig;
   id: string;
   completedAt: string;
   title: string;

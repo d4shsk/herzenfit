@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CompletedSession, WorkoutConfig } from '../types/workout';
 import {
   clearHistory,
+  configForSession,
+  exportHistory,
+  historyActivity,
+  importHistory,
   loadHistory,
   loadLastConfig,
   saveCompletedSession,
@@ -209,6 +213,78 @@ describe('storage security & sanitization', () => {
       completedExercises: 12,
       totalExercises: 12,
     };
+
+    it('counts calendar days once, keeps yesterday active, and shows exactly two weeks', () => {
+      const days = ['2026-03-01', '2026-03-01', '2026-02-28', '2026-02-27', '2026-02-25'];
+      const sessions = days.map((completedAt) => ({ ...validSession, completedAt }));
+      const now = new Date(2026, 2, 1, 23, 55);
+      const activity = historyActivity(sessions, now);
+      expect(activity.streak).toBe(3);
+      expect(activity.days).toHaveLength(14);
+      expect(activity.days[13]).toEqual({ date: '2026-03-01', count: 2 });
+      expect(historyActivity(sessions, new Date(2026, 2, 2)).streak).toBe(3);
+      expect(historyActivity(sessions, new Date(2026, 2, 3)).streak).toBe(0);
+      expect(historyActivity([], now).streak).toBe(0);
+      const longStreak = Array.from({ length: 19 }, (_, i) => ({
+        ...validSession, completedAt: new Date(2026, 2, 1 - i, 0, 5).toISOString(),
+      }));
+      expect(historyActivity(longStreak, now).streak).toBe(19);
+    });
+
+    it('exports local dates and round-trips the saved settings including rhythm', () => {
+      const config: WorkoutConfig = {
+        goal: 'strength', level: 'intermediate', equipment: ['chair'],
+        constraints: ['no-jumps', 'quiet', 'small-space'], durationMinutes: 30,
+        dormMode: true, rhythm: 'dense',
+      };
+      const file = exportHistory([{ ...validSession, config }], new Date(2026, 1, 4));
+      expect(file.filename).toBe('herzenfit-history-2026-02-04.json');
+      expect(importHistory(file.json).added).toBe(1);
+      expect(configForSession(loadHistory()[0])).toEqual(config);
+      expect(importHistory(file.json).added).toBe(0);
+      expect(configForSession({ ...validSession, durationSec: 930 })).toMatchObject({
+        durationMinutes: 15, equipment: ['none'], dormMode: true, rhythm: 'standard',
+      });
+    });
+
+    it('filters every imported record and sanitizes nested settings without replacing local ids', () => {
+      saveCompletedSession(validSession);
+      const result = importHistory(JSON.stringify([
+        { ...validSession, title: 'duplicate' },
+        { ...validSession, id: '2', title: ' \u0000 OK ', config: {
+          ...validSession, equipment: ['chair', 'unknown'], durationMinutes: 999,
+          constraints: ['quiet', 'invalid'], rhythm: 'unsafe', extra: 1,
+        } },
+        { ...validSession, id: '2' },
+        { ...validSession, id: '3', title: '<img src=x onerror=alert(1)>' },
+        { ...validSession, id: '4', completedAt: '2026-02-31' },
+        { ...validSession, id: '5', level: 'unknown' },
+        null,
+      ]));
+      expect(result).toMatchObject({ added: 1, invalid: 4, overflow: 0 });
+      expect(loadHistory()).toEqual(result.sessions);
+      expect(result.sessions.find((item) => item.id === validSession.id)).toEqual(validSession);
+      const added = result.sessions.find((item) => item.id === '2')!;
+      expect(added.title).toBe('OK');
+      expect(added.config).toEqual({
+        goal: 'strength', level: 'intermediate', dormMode: true, durationMinutes: 45,
+        equipment: ['chair'], constraints: ['quiet'],
+      });
+    });
+
+    it('leaves stored sessions intact on invalid input and when at capacity', () => {
+      saveCompletedSession(validSession);
+      for (const json of ['{', '{}', '[{}]', '[null]']) {
+        expect(() => importHistory(json)).toThrow();
+        expect(loadHistory()).toEqual([validSession]);
+      }
+      const rows = Array.from({ length: 105 }, (_, i) => ({ ...validSession, id: String(i) }));
+      expect(importHistory(JSON.stringify([...rows, false]))).toMatchObject({
+        added: 99, invalid: 1, overflow: 6,
+      });
+      expect(loadHistory()).toHaveLength(100);
+      expect(loadHistory()).toContainEqual(validSession);
+    });
 
     it('returns empty array for corrupt JSON or non-array payloads', () => {
       memoryStorage.setItem(HISTORY_KEY, 'not valid json');

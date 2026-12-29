@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Calendar, Clock, Home, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Calendar, Clock, Download, Home, RotateCcw, Trash2, Upload, X } from 'lucide-react';
+import { exportHistory, historyActivity, importHistory } from '../utils/storage';
 import type { CompletedSession, FitnessLevel, WorkoutGoal } from '../types/workout';
 import { PelicanMark } from './PelicanMark';
 import '../styles/player.css';
@@ -9,6 +10,8 @@ export interface HistoryDrawerProps {
   onClose: () => void;
   sessions: CompletedSession[];
   onClear: () => void;
+  onRepeat: (session: CompletedSession) => void;
+  onImport: (sessions: CompletedSession[]) => void;
 }
 
 const GOAL_LABELS: Record<WorkoutGoal, string> = {
@@ -25,6 +28,7 @@ const LEVEL_LABELS: Record<FitnessLevel, string> = {
 };
 
 function formatSessionDate(iso: string): string {
+  if (iso.length === 10) return iso.split('-').reverse().join('.');
   try {
     const date = new Date(iso);
     return new Intl.DateTimeFormat('ru-RU', {
@@ -50,14 +54,56 @@ export function HistoryDrawer({
   onClose,
   sessions,
   onClear,
+  onRepeat,
+  onImport,
 }: HistoryDrawerProps) {
   const [confirmClear, setConfirmClear] = useState(false);
+  const [status, setStatus] = useState('');
+  const [selectedDay, setSelectedDay] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
+  const drawer = useRef<HTMLElement>(null);
+
+  const download = () => {
+    const { json, filename } = exportHistory(sessions);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    link.download = filename;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+
+  const readFile = async (file: File) => {
+    setConfirmClear(false);
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error('Выберите файл размером до 2 МБ.');
+      const result = importHistory(await file.text());
+      onImport(result.sessions);
+      setStatus([
+        `Добавлено записей — ${result.added}.`,
+        result.invalid ? `Некорректных записей — ${result.invalid}.` : '',
+        result.overflow ? `Лимит журнала — 100 записей. Не поместилось — ${result.overflow}.` : '',
+      ].join(' '));
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Не удалось прочитать файл.');
+    }
+  };
 
   // Reset confirmation prompt when drawer closes
   useEffect(() => {
     if (!isOpen) {
       setConfirmClear(false);
+      setStatus('');
+      setSelectedDay('');
     }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement;
+    drawer.current?.querySelector('button')?.focus();
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
   }, [isOpen]);
 
   // Escape key & scroll lock while open
@@ -67,6 +113,15 @@ export function HistoryDrawer({
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Tab' && drawer.current) {
+        const buttons = drawer.current.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
       if (event.key === 'Escape') {
         event.preventDefault();
         if (confirmClear) {
@@ -113,6 +168,11 @@ export function HistoryDrawer({
     return null;
   }
 
+  const { streak, days } = historyActivity(sessions);
+  const dayLabel = (day: typeof days[number]) =>
+    `${formatSessionDate(day.date)}, тренировок — ${day.count}`;
+  const selected = days.find((day) => day.date === selectedDay);
+
   return (
     <div
       className="hf-drawer-backdrop"
@@ -124,6 +184,7 @@ export function HistoryDrawer({
       }}
     >
       <aside
+        ref={drawer}
         className="hf-drawer"
         role="dialog"
         aria-modal="true"
@@ -173,6 +234,38 @@ export function HistoryDrawer({
 
         {/* Scrollable session list or empty state */}
         <div className="hf-drawer__body">
+          <section className="hf-activity" aria-label="Активность за последние 14 дней">
+            <div className="hf-activity-heading">
+              <span>Последние 14 дней</span>
+              <strong>Дней подряд — {streak}</strong>
+            </div>
+            <div className="hf-activity-days">
+              {days.map((day) => (
+                <button key={day.date} type="button" className={day.count ? 'has-activity' : ''}
+                  title={dayLabel(day)} aria-label={dayLabel(day)}
+                  aria-pressed={day.date === selectedDay}
+                  onClick={() => setSelectedDay(day.date === selectedDay ? '' : day.date)}>
+                  {day.count || ''}
+                </button>
+              ))}
+            </div>
+            {selected && <p role="status">{dayLabel(selected)}</p>}
+          </section>
+          <div className="hf-history-actions">
+            <button type="button" className="hf-card-action-btn" onClick={download} disabled={!sessions.length}>
+              <Download size={14} aria-hidden="true" /> Экспорт JSON
+            </button>
+            <button type="button" className="hf-card-action-btn" onClick={() => fileInput.current?.click()}>
+              <Upload size={14} aria-hidden="true" /> Импорт JSON
+            </button>
+            <input ref={fileInput} hidden type="file" accept=".json,application/json"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) void readFile(file);
+              }} />
+          </div>
+          <p className="hf-history-status" role="status">{status}</p>
           {sortedSessions.length === 0 ? (
             <div className="hf-drawer__empty">
               <div className="hf-drawer__empty-mark" aria-hidden="true">
@@ -230,6 +323,9 @@ export function HistoryDrawer({
                       {session.completedExercises} / {session.totalExercises} упр.
                     </span>
                   </div>
+                  <button type="button" className="hf-card-action-btn" onClick={() => onRepeat(session)}>
+                    <RotateCcw size={14} aria-hidden="true" /> Повторить параметры
+                  </button>
                 </li>
               ))}
             </ol>
@@ -257,6 +353,7 @@ export function HistoryDrawer({
                     className="hf-player-btn hf-player-btn--danger hf-player-btn--sm"
                     onClick={() => {
                       onClear();
+                      setStatus('');
                       setConfirmClear(false);
                     }}
                   >

@@ -1,21 +1,11 @@
-import {
-  Activity,
-  Armchair,
-  Check,
-  Droplets,
-  Dumbbell,
-  Flame,
-  Home,
-  Layers,
-  Sparkles,
-  StretchHorizontal,
-  User,
-  VolumeX,
-} from 'lucide-react';
+import { Check, Home, VolumeX } from 'lucide-react';
+import { BuilderIcon } from './BuilderIcons';
+import { DURATIONS } from '../types/workout';
 import type {
   Constraint,
   Equipment,
   FitnessLevel,
+  IntervalRhythm,
   WorkoutConfig,
   WorkoutGoal,
 } from '../types/workout';
@@ -24,6 +14,7 @@ export interface BuilderPanelProps {
   config: WorkoutConfig;
   onChange: (next: WorkoutConfig) => void;
   matchingCount: number;
+  onRhythmChange: (rhythm: IntervalRhythm) => void;
 }
 
 const GOALS: {
@@ -64,7 +55,11 @@ const LEVELS: { id: FitnessLevel; label: string; hint: string }[] = [
   { id: 'advanced', label: 'Продвинутый', hint: 'Максимум' },
 ];
 
-const DURATIONS = [10, 15, 20, 30, 45];
+const RHYTHMS = [
+  ['gentle', 'Щадящий', 'Больше отдыха'],
+  ['standard', 'Стандарт', 'Обычные интервалы'],
+  ['dense', 'Плотный', 'Больше работы'],
+] as const;
 
 const EQUIPMENT_OPTIONS: { id: Equipment; label: string }[] = [
   { id: 'none', label: 'Без инвентаря' },
@@ -85,37 +80,7 @@ const CONSTRAINT_OPTIONS: { id: Constraint; label: string; isDormCore: boolean }
   { id: 'wrist-friendly', label: 'Без опоры на запястья', isDormCore: false },
 ];
 
-function renderGoalIcon(goal: WorkoutGoal) {
-  switch (goal) {
-    case 'warmup':
-      return <Sparkles size={15} strokeWidth={1.9} />;
-    case 'endurance':
-      return <Flame size={15} strokeWidth={1.9} />;
-    case 'strength':
-      return <Dumbbell size={15} strokeWidth={1.9} />;
-    case 'stretching':
-      return <StretchHorizontal size={15} strokeWidth={1.9} />;
-  }
-}
-
-function renderEquipmentIcon(equipment: Equipment) {
-  switch (equipment) {
-    case 'none':
-      return <User size={14} strokeWidth={1.9} />;
-    case 'mat':
-      return <Layers size={14} strokeWidth={1.9} />;
-    case 'dumbbells':
-      return <Dumbbell size={14} strokeWidth={1.9} />;
-    case 'resistance-band':
-      return <Activity size={14} strokeWidth={1.9} />;
-    case 'chair':
-      return <Armchair size={14} strokeWidth={1.9} />;
-    case 'water-bottles':
-      return <Droplets size={14} strokeWidth={1.9} />;
-  }
-}
-
-export function BuilderPanel({ config, onChange, matchingCount }: BuilderPanelProps) {
+export function BuilderPanel({ config, onChange, matchingCount, onRhythmChange }: BuilderPanelProps) {
   const handleGoalSelect = (goal: WorkoutGoal) => {
     if (goal === config.goal) return;
     onChange({ ...config, goal });
@@ -221,7 +186,7 @@ export function BuilderPanel({ config, onChange, matchingCount }: BuilderPanelPr
               >
                 <div className="hf-goal-tile-top">
                   <span className="hf-goal-idx">{goal.index}{active && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}</span>
-                  <span className="hf-goal-icon">{renderGoalIcon(goal.id)}</span>
+                  <span className="hf-goal-icon"><BuilderIcon name={goal.id} size={22} /></span>
                 </div>
                 <div className="hf-goal-name">{goal.label}</div>
                 <div className="hf-goal-desc">{goal.description}</div>
@@ -287,6 +252,18 @@ export function BuilderPanel({ config, onChange, matchingCount }: BuilderPanelPr
             );
           })}
         </div>
+        <div className="hf-rhythm" role="group" aria-labelledby="rhythm-label">
+          <h3 id="rhythm-label" className="hf-section-label">Ритм интервалов</h3>
+          <div className="hf-rhythm-options">
+            {RHYTHMS.map(([value, label, hint]) => (
+              <button key={value} type="button" className="hf-card-action-btn"
+                title={hint} aria-pressed={(config.rhythm ?? 'standard') === value}
+                onClick={() => onRhythmChange(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* 04 / ИНВЕНТАРЬ */}
@@ -309,7 +286,7 @@ export function BuilderPanel({ config, onChange, matchingCount }: BuilderPanelPr
                 aria-pressed={active}
                 onClick={() => handleEquipmentToggle(eq.id)}
               >
-                <span className="hf-chip-icon">{renderEquipmentIcon(eq.id)}</span>
+                <span className="hf-chip-icon"><BuilderIcon name={eq.id} size={18} /></span>
                 <span>{eq.label}</span>
               </button>
             );
