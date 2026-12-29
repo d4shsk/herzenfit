@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import {
   Check,
   ChevronDown,
@@ -88,6 +88,7 @@ export function WorkoutPlayer({
   const items = workout.items;
   const totalExercises = items.length;
   const isDormMode = workout.config.dormMode;
+  const playerRef = useRef<HTMLDialogElement>(null);
 
   const [state, setState] = useState<PlayerState>(() =>
     createInitialState(items)
@@ -156,14 +157,32 @@ export function WorkoutPlayer({
     };
   }, [timerRunning]);
 
-  // Lock body scroll while fullscreen player is mounted
-  useEffect(() => {
+  // Keep the builder out of the tab order while the workout is running.
+  useLayoutEffect(() => {
+    const dialog = playerRef.current!;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    dialog.querySelector<HTMLButtonElement>('.hf-player__ctrl-btn--primary')?.focus({ preventScroll: true });
     return () => {
+      dialog.close();
       document.body.style.overflow = previousOverflow;
     };
   }, []);
+
+  useLayoutEffect(() => {
+    if (!showExitConfirm) return;
+    const dialog = playerRef.current!;
+    const previous = document.activeElement;
+    const panels = dialog.querySelectorAll<HTMLElement>(':scope > header, :scope > main');
+    panels.forEach((panel) => { panel.inert = true; });
+    dialog.scrollTop = 0;
+    dialog.querySelector<HTMLButtonElement>('[role="alertdialog"] button')?.focus();
+    return () => {
+      panels.forEach((panel) => { panel.inert = false; });
+      if (previous instanceof HTMLElement && dialog.open) previous.focus({ preventScroll: true });
+    };
+  }, [showExitConfirm]);
 
   const commitState = useCallback((next: PlayerState) => {
     stateRef.current = next;
@@ -537,6 +556,13 @@ export function WorkoutPlayer({
     setShowExitConfirm(true);
   }, [onExit]);
 
+  // Escape and the mobile back action both request cancellation of the dialog.
+  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+    if (showExitConfirm) setShowExitConfirm(false);
+    else handleRequestExit();
+  };
+
   // Drift-free timestamp-delta timer loop (NEVER ticks during 'ready')
   useEffect(() => {
     if (
@@ -605,21 +631,6 @@ export function WorkoutPlayer({
         return;
       }
 
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        if (stateRef.current.phase === 'finished') {
-          onExit();
-        } else if (showExitConfirm) {
-          setShowExitConfirm(false);
-        } else {
-          if (stateRef.current.phase !== 'ready') {
-            setIsPaused(true);
-          }
-          setShowExitConfirm(true);
-        }
-        return;
-      }
-
       if (stateRef.current.phase === 'finished' || showExitConfirm) {
         return;
       }
@@ -646,7 +657,6 @@ export function WorkoutPlayer({
     handlePrevious,
     handlePrimaryAction,
     handleToggleMute,
-    onExit,
     showExitConfirm,
   ]);
 
@@ -688,10 +698,10 @@ export function WorkoutPlayer({
   // Fallback for empty workout
   if (totalExercises === 0) {
     return (
-      <div
+      <dialog
+        ref={playerRef}
+        onCancel={handleCancel}
         className="hf-player"
-        role="dialog"
-        aria-modal="true"
         aria-label="Плеер тренировки"
       >
         <div className="hf-player__empty">
@@ -706,17 +716,17 @@ export function WorkoutPlayer({
             Вернуться к конструктору
           </button>
         </div>
-      </div>
+      </dialog>
     );
   }
 
   // Finished view
   if (state.phase === 'finished' && completedSession) {
     return (
-      <div
+      <dialog
+        ref={playerRef}
+        onCancel={handleCancel}
         className="hf-player hf-player--finished"
-        role="dialog"
-        aria-modal="true"
         aria-label="Тренировка завершена"
       >
         <div className="hf-player__phase-rail hf-player__phase-rail--finished" />
@@ -726,7 +736,7 @@ export function WorkoutPlayer({
           onRepeat={handleRepeat}
           onExit={onExit}
         />
-      </div>
+      </dialog>
     );
   }
 
@@ -768,10 +778,10 @@ export function WorkoutPlayer({
       : exerciseCounterText;
 
   return (
-    <div
+    <dialog
+      ref={playerRef}
+      onCancel={handleCancel}
       className={`hf-player hf-player--${activePhase}`}
-      role="dialog"
-      aria-modal="true"
       aria-label={`Тренировка: ${workout.title}`}
     >
       {/* Top 3px architectural phase signal bar */}
@@ -1297,6 +1307,6 @@ export function WorkoutPlayer({
           </section>
         </section>
       </main>
-    </div>
+    </dialog>
   );
 }
