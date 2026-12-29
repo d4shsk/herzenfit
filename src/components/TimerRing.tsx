@@ -166,7 +166,7 @@ export function TimerRing({
             className="hf-timer-ring__tip"
             cx={markerX}
             cy={markerY}
-            r={4.5}
+            r={5}
           />
         )}
       </svg>

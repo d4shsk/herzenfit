@@ -13,6 +13,7 @@ import {
   Volume2,
   VolumeX,
   Wind,
+  Wrench,
   X,
 } from 'lucide-react';
 import type {
@@ -760,6 +761,7 @@ export function WorkoutPlayer({
             </span>
             {currentItem && (
               <span className={`hf-player__block-tag phase-${currentItem.phase}`}>
+                <span className="hf-player__block-dot" aria-hidden="true" />
                 {WORKOUT_PHASE_LABELS[currentItem.phase]}
               </span>
             )}
@@ -1163,7 +1165,10 @@ export function WorkoutPlayer({
 
                   {activeExercise.modification && (
                     <div className="hf-player__cue-box">
-                      <span className="hf-player__cue-label">Упрощение</span>
+                      <span className="hf-player__cue-label hf-player__cue-label--adapt">
+                        <Wrench size={13} aria-hidden="true" />
+                        Адаптация
+                      </span>
                       <p className="hf-player__cue-text">
                         {activeExercise.modification}
                       </p>

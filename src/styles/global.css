@@ -22,8 +22,8 @@ body {
   background-color: var(--bg-canvas);
   /* Ultra-subtle architectural blueprint paper micro-grid */
   background-image:
-    linear-gradient(to right, rgba(17, 21, 28, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 21, 28, 0.028) 1px, transparent 1px);
+    linear-gradient(to right, rgba(23, 38, 62, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 38, 62, 0.03) 1px, transparent 1px);
   background-size: 40px 40px;
   color: var(--ink-primary);
   font-family: var(--font-body);
@@ -187,14 +187,17 @@ ol {
   gap: 6px;
   padding: 6px 10px;
   border-radius: var(--radius-xs);
-  border: 1px solid var(--accent-rest-border);
-  background-color: var(--accent-rest-soft);
-  color: var(--accent-rest);
+  border: 1px solid var(--header-border);
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--header-text);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-  border-color: transparent;
+}
+
+.hf-dorm-status-pill svg {
+  color: #7CE8C5;
 }
 
 .hf-history-btn {
@@ -277,8 +280,15 @@ ol {
   gap: 0;
 }
 
+@media (min-width: 1024px) and (min-height: 980px) {
+  .hf-builder {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-5));
+  }
+}
+
 .hf-builder-intro {
-  padding-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -339,7 +349,7 @@ ol {
 /* Numbered Builder Sections */
 
 .hf-section {
-  padding: var(--space-5) 0;
+  padding: 15px 0;
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -419,27 +429,33 @@ ol {
 .hf-goal-tile {
   position: relative;
   text-align: left;
-  padding: 13px 14px 14px;
-  background-color: var(--goal-soft);
-  border: 1px solid var(--goal-border);
-  border-left: 4px solid var(--goal-accent);
+  padding: 12px 13px 13px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   transition:
     border-color var(--duration-fast) var(--ease-editorial),
-    background-color var(--duration-fast) var(--ease-editorial);
+    background-color var(--duration-fast) var(--ease-editorial),
+    box-shadow var(--duration-fast) var(--ease-editorial);
 }
 
 .hf-goal-tile:hover {
-  border-color: var(--goal-accent);
+  border-color: var(--goal-border);
+  background-color: #ffffff;
+  box-shadow: var(--shadow-hairline);
+}
+
+.hf-goal-tile:focus-visible {
+  outline-color: var(--goal-accent);
 }
 
 .hf-goal-tile.is-active {
   border-color: var(--goal-accent);
   background-color: var(--goal-accent);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 4px 14px rgba(23, 38, 62, 0.14);
 }
 
 .hf-goal-tile-top {
@@ -448,53 +464,63 @@ ol {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
 .hf-goal-idx {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 600;
-  color: var(--goal-accent);
+  color: var(--ink-muted);
 }
 
 .hf-goal-icon {
-  color: #FFFFFF;
-  background-color: var(--goal-accent);
-  width: 30px;
-  height: 30px;
+  color: var(--goal-accent);
+  background-color: var(--goal-soft);
+  border: 1px solid var(--goal-border);
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   border-radius: var(--radius-xs);
   display: flex;
   align-items: center;
   justify-content: center;
+  transition:
+    background-color var(--duration-fast) var(--ease-editorial),
+    border-color var(--duration-fast) var(--ease-editorial),
+    color var(--duration-fast) var(--ease-editorial);
 }
 
 .hf-goal-name {
   font-family: var(--font-body);
-  font-size: 0.94rem;
+  font-size: 0.93rem;
   font-weight: 600;
-  color: var(--goal-accent);
+  color: var(--ink-primary);
   line-height: 1.2;
 }
 
 .hf-goal-desc {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--ink-secondary);
   line-height: 1.35;
 }
 
 .hf-goal-tile.is-active .hf-goal-idx,
-.hf-goal-tile.is-active .hf-goal-name,
-.hf-goal-tile.is-active .hf-goal-desc {
+.hf-goal-tile.is-active .hf-goal-name {
   color: #FFFFFF;
 }
 
+.hf-goal-tile.is-active .hf-goal-desc {
+  color: rgba(255, 255, 255, 0.88);
+}
+
 .hf-goal-tile.is-active .hf-goal-icon {
-  background-color: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 /* 02 / Fitness Level Segmented Control */
@@ -830,6 +856,7 @@ ol {
 .hf-sheet {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
+  border-top: 3px solid var(--goal-accent, var(--herzen-blue));
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
   overflow: hidden;
@@ -838,8 +865,7 @@ ol {
 .hf-sheet-header {
   padding: var(--space-6) var(--space-8);
   border-bottom: 1px solid var(--border-hairline);
-  background-color: #ffffff;
-  background: linear-gradient(180deg, var(--herzen-blue-soft) 0%, var(--bg-surface) 155px);
+  background-color: var(--bg-surface);
 }
 
 .hf-sheet-top-bar {
@@ -863,11 +889,10 @@ ol {
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--ink-inverse);
-  background-color: var(--herzen-blue);
-  border: 1px solid var(--herzen-blue-border);
+  background-color: var(--goal-accent, var(--herzen-blue));
+  border: 1px solid var(--goal-accent, var(--herzen-blue));
   padding: 3px 8px;
   border-radius: var(--radius-xs);
-  border-color: var(--herzen-blue);
 }
 
 .hf-protocol-label {
@@ -968,7 +993,7 @@ ol {
 }
 
 .hf-timeline-bar {
-  height: 14px;
+  height: 10px;
   border-radius: var(--radius-xs);
   overflow: hidden;
   display: flex;
@@ -1003,26 +1028,33 @@ ol {
 }
 
 .hf-timeline-legend {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 8px;
 }
 
 .hf-timeline-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.75rem;
   padding: 7px 10px;
   background-color: var(--phase-soft);
   border: 1px solid var(--phase-border);
   border-radius: var(--radius-xs);
-  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.hf-legend-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .hf-legend-dot {
-  width: 11px;
-  height: 11px;
+  width: 8px;
+  height: 8px;
   border-radius: 2px;
   flex-shrink: 0;
   background-color: var(--phase-accent);
@@ -1030,14 +1062,19 @@ ol {
 
 .hf-legend-name {
   font-weight: 600;
-  color: var(--phase-accent);
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hf-legend-val {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  font-weight: 500;
   color: var(--phase-accent);
+  padding-left: 14px;
 }
 
 /* Coaching Notes Strip */
@@ -1149,11 +1186,10 @@ ol {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 8px;
-  border-bottom: none;
-  background-color: var(--phase-accent);
-  color: var(--ink-inverse);
-  padding: 12px 14px;
+  background-color: var(--phase-soft);
+  border: 1px solid var(--phase-border);
+  color: var(--ink-primary);
+  padding: 10px 14px;
   border-radius: var(--radius-sm);
   flex-wrap: wrap;
 }
@@ -1161,26 +1197,22 @@ ol {
 .hf-phase-header-left {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .hf-phase-tick {
-  width: 4px;
-  height: 20px;
-  border-radius: 1px;
-  flex-shrink: 0;
-  background-color: currentColor;
+  display: none;
 }
 
 .hf-phase-code {
   font-family: var(--font-mono);
-  font-size: 0.69rem;
+  font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  padding: 3px 6px;
+  color: var(--ink-inverse);
+  background-color: var(--phase-accent);
+  padding: 3px 7px;
   border-radius: var(--radius-xs);
 }
 
@@ -1188,14 +1220,15 @@ ol {
   font-family: var(--font-body);
   font-size: 0.94rem;
   font-weight: 600;
-  color: inherit;
+  color: var(--ink-primary);
 }
 
 .hf-phase-meta {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
-  color: inherit;
+  font-weight: 600;
+  color: var(--phase-accent);
 }
 
 .hf-exercise-list {
@@ -1268,16 +1301,15 @@ ol {
   width: 108px;
   height: 84px;
   border-radius: var(--radius-xs);
-  background-color: var(--bg-surface);
+  background-color: color-mix(in srgb, var(--phase-soft) 40%, #ffffff);
   border: 1px solid var(--phase-border);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 3px;
-  color: var(--phase-accent);
+  color: var(--ink-primary);
   flex-shrink: 0;
   overflow: hidden;
-  background: var(--phase-soft);
 }
 
 .hf-exercise-svg {
@@ -1295,9 +1327,8 @@ ol {
 
 .hf-exercise-title-line {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
 .hf-exercise-name {
@@ -1315,6 +1346,8 @@ ol {
   border-radius: 3px;
   background-color: var(--bg-subtle);
   color: var(--ink-secondary);
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .hf-exercise-subtitle {
@@ -1651,7 +1684,7 @@ ol {
 
 .hf-footer {
   border-top: 1px solid var(--border-hairline);
-  background-color: rgba(243, 241, 234, 0.75);
+  background-color: rgba(255, 255, 255, 0.82);
 }
 
 .hf-footer-inner {

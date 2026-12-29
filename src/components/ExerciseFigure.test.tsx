@@ -52,4 +52,39 @@ describe('exercise-specific illustrations', () => {
     expect(run).not.toContain('hf-jack-body');
     expect(jack).toContain('hf-jack-body');
   });
+
+  it('animates mobility-hips with constant-length native IK instead of rubber-stretching scaleY', () => {
+    const markup = renderToStaticMarkup(<ExerciseFigure pattern="mobility-hips" />);
+    expect(markup).toContain('<animateTransform');
+    expect(markup).not.toContain('hf-hips-rear-thigh');
+    expect(markup).not.toContain('scaleY');
+  });
+
+  it('renders dedicated postures for prone superman, glute bridge, standing thoracic openers, and wall calf stretch', () => {
+    const superman = renderToStaticMarkup(<ExerciseFigure pattern="pull" exerciseId="superman-back-extension" />);
+    expect(superman).toContain('<animateTransform');
+    expect(superman).not.toContain('hf-pull-torso-breath');
+
+    const bridge = renderToStaticMarkup(<ExerciseFigure pattern="hinge" exerciseId="glute-bridge" />);
+    expect(bridge).toContain('<animateTransform');
+    expect(bridge).not.toContain('hf-hinge-torso');
+
+    const thoracic = renderToStaticMarkup(<ExerciseFigure pattern="mobility-spine" exerciseId="thoracic-openers" />);
+    expect(thoracic).toContain('<animateTransform');
+    expect(thoracic).not.toContain('<animate attributeName="d"');
+
+    const wallCalf = renderToStaticMarkup(<ExerciseFigure pattern="stretch-lower" exerciseId="calf-wall-stretch" />);
+    expect(wallCalf).toContain('x1="138"');
+    expect(wallCalf).not.toContain('hf-strlow-torso');
+  });
+
+  it('renders isometric holds without animation for side plank and hollow hold', () => {
+    const sidePlank = renderToStaticMarkup(<ExerciseFigure pattern="core-plank" exerciseId="side-plank-forearm" />);
+    expect(sidePlank).not.toContain('<animate');
+    expect(sidePlank).not.toContain('hf-plank-body');
+
+    const hollow = renderToStaticMarkup(<ExerciseFigure pattern="core-floor" exerciseId="mat-hollow-hold" />);
+    expect(hollow).not.toContain('<animate');
+    expect(hollow).not.toContain('hf-core-narm');
+  });
 });

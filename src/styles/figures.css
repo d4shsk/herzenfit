@@ -445,54 +445,7 @@
 /* --------------------------------------------------------------------------
    12. MOBILITY-HIPS — Deep runner's hip opener & overhead reach
    -------------------------------------------------------------------------- */
-.hf-hips-glide {
-  animation: hf-hips-glide 3.2s ease-in-out infinite;
-}
-.hf-hips-rear-thigh {
-  transform: rotate(51.34deg) scaleY(1);
-  animation: hf-hips-rear-thigh 3.2s ease-in-out infinite;
-}
-.hf-hips-front-shin {
-  transform: rotate(-8.32deg);
-  animation: hf-hips-front-shin 3.2s ease-in-out infinite;
-}
-.hf-hips-front-thigh {
-  transform: rotate(-85.17deg);
-  animation: hf-hips-front-thigh 3.2s ease-in-out infinite;
-}
-.hf-hips-torso {
-  animation: hf-hips-torso 3.2s ease-in-out infinite;
-}
-.hf-hips-arm {
-  animation: hf-hips-arm 3.2s ease-in-out infinite;
-}
-
-@keyframes hf-hips-glide {
-  0%, 100% { transform: translate(0px, 0px); }
-  45%, 55% { transform: translate(11px, 4px); }
-}
-/* Keep the lower end anchored and follow the moving hip with the upper end. */
-@keyframes hf-hips-rear-thigh {
-  0%, 100% { transform: rotate(51.34deg) scaleY(1); }
-  45%, 55% { transform: rotate(64deg) scaleY(1.1874); }
-}
-/* Both front-leg sections share the knee and follow the gliding pelvis. */
-@keyframes hf-hips-front-shin {
-  0%, 100% { transform: rotate(-8.32deg); }
-  45%, 55% { transform: rotate(13.44deg); }
-}
-@keyframes hf-hips-front-thigh {
-  0%, 100% { transform: rotate(-85.17deg); }
-  45%, 55% { transform: rotate(-114.21deg); }
-}
-@keyframes hf-hips-torso {
-  0%, 100% { transform: rotate(16deg); }
-  45%, 55% { transform: rotate(2deg); }
-}
-@keyframes hf-hips-arm {
-  0%, 100% { transform: rotate(-18deg); }
-  45%, 55% { transform: rotate(-132deg); }
-}
+/* MobilityHips uses native SVG 2-bone IK animation so limbs keep constant length. */
 
 /* --------------------------------------------------------------------------
    13. STRETCH-UPPER — Standing overhead side-bend stretch
