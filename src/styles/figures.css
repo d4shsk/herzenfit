@@ -18,12 +18,13 @@
 
 /* Subtle pulsing guide arrow */
 .hf-fig-guide {
+  stroke-width: 2.2;
   animation: hf-guide-pulse 2.6s ease-in-out infinite;
 }
 
 @keyframes hf-guide-pulse {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 0.95; }
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
 }
 
 /* --------------------------------------------------------------------------
@@ -40,6 +41,21 @@
 }
 .hf-squat-arm {
   animation: hf-squat-arm 2.6s ease-in-out infinite;
+}
+
+/* Match the offset correction to the squat's changing hip height.
+   The rear foot stays planted and the far thigh stays inside the pelvis. */
+.hf-squat-far-leg {
+  transform: skewX(8.13deg);
+  animation: hf-squat-far-leg 2.6s linear infinite;
+}
+
+@keyframes hf-squat-far-leg {
+  0%, 100% { transform: skewX(8.13deg); }
+  11.25%, 88.75% { transform: skewX(8.23deg); }
+  22.5%, 77.5% { transform: skewX(9.30deg); }
+  33.75%, 66.25% { transform: skewX(12.28deg); }
+  45%, 55% { transform: skewX(14.17deg); }
 }
 
 @keyframes hf-squat-shin {
@@ -89,19 +105,24 @@
    3. LUNGE — Split-stance 90/90 lunge anchored at front ankle
    -------------------------------------------------------------------------- */
 .hf-lunge-fshin {
+  transform: rotate(-8deg);
   animation: hf-lunge-fshin 2.8s ease-in-out infinite;
 }
 .hf-lunge-fthigh {
+  transform: rotate(-34deg);
   animation: hf-lunge-fthigh 2.8s ease-in-out infinite;
 }
 .hf-lunge-torso {
+  transform: rotate(42deg);
   animation: hf-lunge-torso 2.8s ease-in-out infinite;
 }
 .hf-lunge-bthigh {
-  animation: hf-lunge-bthigh 2.8s ease-in-out infinite;
+  transform: rotate(-33.48deg);
+  animation: hf-lunge-bthigh 2.8s linear infinite;
 }
 .hf-lunge-bshin {
-  animation: hf-lunge-bshin 2.8s ease-in-out infinite;
+  transform: rotate(62.57deg);
+  animation: hf-lunge-bshin 2.8s linear infinite;
 }
 
 @keyframes hf-lunge-fshin {
@@ -116,13 +137,31 @@
   0%, 100% { transform: rotate(42deg); }
   45%, 55% { transform: rotate(86deg); }
 }
+/* Sampled inverse kinematics: rear ankle remains planted while the hip
+   follows the eased front-leg motion. Both directions use matching samples. */
 @keyframes hf-lunge-bthigh {
-  0%, 100% { transform: rotate(28deg); }
-  45%, 55% { transform: rotate(6deg); }
+  0%, 100% { transform: rotate(-33.48deg); }
+  5%, 95% { transform: rotate(-36.17deg); }
+  10%, 90% { transform: rotate(-43.63deg); }
+  15%, 85% { transform: rotate(-54.04deg); }
+  20%, 80% { transform: rotate(-65.20deg); }
+  25%, 75% { transform: rotate(-74.90deg); }
+  30%, 70% { transform: rotate(-81.60deg); }
+  35%, 65% { transform: rotate(-85.23deg); }
+  40%, 60% { transform: rotate(-86.76deg); }
+  45%, 55% { transform: rotate(-87.14deg); }
 }
 @keyframes hf-lunge-bshin {
-  0%, 100% { transform: rotate(-18deg); }
-  45%, 55% { transform: rotate(74deg); }
+  0%, 100% { transform: rotate(62.57deg); }
+  5%, 95% { transform: rotate(64.07deg); }
+  10%, 90% { transform: rotate(68.37deg); }
+  15%, 85% { transform: rotate(74.84deg); }
+  20%, 80% { transform: rotate(82.81deg); }
+  25%, 75% { transform: rotate(91.31deg); }
+  30%, 70% { transform: rotate(99.01deg); }
+  35%, 65% { transform: rotate(104.70deg); }
+  40%, 60% { transform: rotate(107.97deg); }
+  45%, 55% { transform: rotate(108.98deg); }
 }
 
 /* --------------------------------------------------------------------------
@@ -203,11 +242,11 @@
 }
 @keyframes hf-plank-near-thigh {
   0%, 15%, 100% { transform: rotate(0deg); }
-  48%, 58% { transform: rotate(-52deg); }
+  48%, 58% { transform: rotate(-8deg); }
 }
 @keyframes hf-plank-near-shin {
   0%, 15%, 100% { transform: rotate(0deg); }
-  48%, 58% { transform: rotate(74deg); }
+  48%, 58% { transform: rotate(38deg); }
 }
 
 /* --------------------------------------------------------------------------
@@ -401,54 +440,12 @@
 /* --------------------------------------------------------------------------
    11. MOBILITY-SPINE — Quadruped Cat-Cow thoracic wave on mat
    -------------------------------------------------------------------------- */
-.hf-spine-mid {
-  animation: hf-spine-mid 3.2s ease-in-out infinite;
-}
-.hf-spine-chest {
-  animation: hf-spine-chest 3.2s ease-in-out infinite;
-}
-.hf-spine-head {
-  animation: hf-spine-head 3.2s ease-in-out infinite;
-}
-
-@keyframes hf-spine-mid {
-  0%, 100% { transform: translateY(-6px) rotate(-9deg); }
-  50% { transform: translateY(5px) rotate(9deg); }
-}
-@keyframes hf-spine-chest {
-  0%, 100% { transform: rotate(17deg); }
-  50% { transform: rotate(-16deg); }
-}
-@keyframes hf-spine-head {
-  0%, 100% { transform: rotate(24deg); }
-  50% { transform: rotate(-22deg); }
-}
+/* SpineArticulation uses native SVG animation so paths and joints stay synchronized. */
 
 /* --------------------------------------------------------------------------
    12. MOBILITY-HIPS — Deep runner's hip opener & overhead reach
    -------------------------------------------------------------------------- */
-.hf-hips-glide {
-  animation: hf-hips-glide 3.2s ease-in-out infinite;
-}
-.hf-hips-torso {
-  animation: hf-hips-torso 3.2s ease-in-out infinite;
-}
-.hf-hips-arm {
-  animation: hf-hips-arm 3.2s ease-in-out infinite;
-}
-
-@keyframes hf-hips-glide {
-  0%, 100% { transform: translate(0px, 0px); }
-  45%, 55% { transform: translate(11px, 4px); }
-}
-@keyframes hf-hips-torso {
-  0%, 100% { transform: rotate(16deg); }
-  45%, 55% { transform: rotate(2deg); }
-}
-@keyframes hf-hips-arm {
-  0%, 100% { transform: rotate(-18deg); }
-  45%, 55% { transform: rotate(-132deg); }
-}
+/* MobilityHips uses native SVG 2-bone IK animation so limbs keep constant length. */
 
 /* --------------------------------------------------------------------------
    13. STRETCH-UPPER — Standing overhead side-bend stretch

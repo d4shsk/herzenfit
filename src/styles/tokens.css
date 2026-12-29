@@ -4,37 +4,47 @@
    ========================================================================== */
 
 :root {
-  /* Core Palette — Warm Petersburg Limestone & Deep Graphite */
-  --bg-canvas: #F3F1EA;
-  --bg-surface: #FAF9F5;
-  --bg-subtle: #EAE6DC;
-  --bg-ink: #11151C;
+  /* Crisp architectural porcelain surfaces and high-contrast slate ink */
+  --bg-canvas: #F3F5F9;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #E7ECF4;
+  --bg-ink: #17263E;
 
   /* Typography Ink Hierarchy */
-  --ink-primary: #11151C;
-  --ink-secondary: #485260;
-  --ink-muted: #76808E;
-  --ink-inverse: #FAF9F5;
+  --ink-primary: #17263E;
+  --ink-secondary: #43546B;
+  --ink-muted: #566880;
+  --ink-inverse: #FFFFFF;
 
-  /* Herzen Cobalt — Restrained Architectural Accent */
-  --herzen-blue: #0D4B9E;
-  --herzen-blue-hover: #0A3C80;
-  --herzen-blue-soft: rgba(13, 75, 158, 0.08);
-  --herzen-blue-border: rgba(13, 75, 158, 0.28);
+  /* University cobalt, matched to the official herzen-logo.svg */
+  --herzen-blue: #254BA5;
+  --herzen-blue-hover: #1A3A85;
+  --herzen-blue-soft: #EBF1FC;
+  --herzen-blue-border: #BACBF0;
 
   /* Athletic Protocol Signal Colors */
-  --accent-work: #D14D28;
-  --accent-work-soft: rgba(209, 77, 40, 0.1);
-  --accent-work-border: rgba(209, 77, 40, 0.3);
+  --accent-work: #C24119;
+  --accent-work-soft: #FDF1EB;
+  --accent-work-border: #E8B9A6;
 
-  --accent-rest: #1D7864;
-  --accent-rest-soft: rgba(29, 120, 100, 0.1);
-  --accent-rest-border: rgba(29, 120, 100, 0.3);
+  --accent-rest: #0A7860;
+  --accent-rest-soft: #E6F5F0;
+  --accent-rest-border: #9ED3C3;
+
+  /* Petersburg architectural ochre-gold for Strength (Moika 48 heritage) */
+  --accent-strength: #9A5B0A;
+  --accent-strength-soft: #FBF4E6;
+  --accent-strength-border: #E5C996;
+
+  /* High-contrast accents on the cobalt mastheads */
+  --header-text: #FFFFFF;
+  --header-muted: #DCE7FF;
+  --header-border: rgba(255, 255, 255, 0.34);
 
   /* Architectural Hairlines & Rules */
-  --border-hairline: rgba(17, 21, 28, 0.12);
-  --border-strong: rgba(17, 21, 28, 0.28);
-  --border-ink: #11151C;
+  --border-hairline: rgba(23, 38, 62, 0.11);
+  --border-strong: rgba(23, 38, 62, 0.25);
+  --border-ink: #17263E;
 
   /* Typography Families */
   --font-display: 'Unbounded', system-ui, sans-serif;
@@ -58,10 +68,10 @@
   --space-10: 40px;
   --space-12: 48px;
 
-  /* Subtle Tactile Elevation (No heavy diffuse AI shadows) */
-  --shadow-hairline: 0 1px 0 rgba(17, 21, 28, 0.06);
-  --shadow-card: 0 1px 2px rgba(17, 21, 28, 0.05), 0 4px 12px rgba(17, 21, 28, 0.03);
-  --shadow-float: 0 8px 24px rgba(17, 21, 28, 0.1);
+  /* Subtle Tactile Elevation (No heavy diffuse shadows) */
+  --shadow-hairline: 0 1px 0 rgba(23, 38, 62, 0.06);
+  --shadow-card: 0 1px 2px rgba(23, 38, 62, 0.05), 0 4px 12px rgba(23, 38, 62, 0.035);
+  --shadow-float: 0 8px 24px rgba(23, 38, 62, 0.11);
 
   /* Motion */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);

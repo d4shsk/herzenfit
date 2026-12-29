@@ -215,12 +215,12 @@ export function BuilderPanel({ config, onChange, matchingCount }: BuilderPanelPr
               <button
                 key={goal.id}
                 type="button"
-                className={`hf-goal-tile ${active ? 'is-active' : ''}`}
+                className={`hf-goal-tile goal-${goal.id} ${active ? 'is-active' : ''}`}
                 aria-pressed={active}
                 onClick={() => handleGoalSelect(goal.id)}
               >
                 <div className="hf-goal-tile-top">
-                  <span className="hf-goal-idx">{goal.index}</span>
+                  <span className="hf-goal-idx">{goal.index}{active && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}</span>
                   <span className="hf-goal-icon">{renderGoalIcon(goal.id)}</span>
                 </div>
                 <div className="hf-goal-name">{goal.label}</div>

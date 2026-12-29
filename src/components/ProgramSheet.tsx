@@ -150,7 +150,10 @@ export function ProgramSheet({
   const totalPhaseDur = visiblePhases.reduce((sum, p) => sum + p.durationSec, 0) || 1;
 
   return (
-    <section className="hf-sheet" aria-label="Комплекс упражнений">
+    <section
+      className={`hf-sheet goal-${workout.config.goal}`}
+      aria-label="Комплекс упражнений"
+    >
       {/* Editorial Protocol Header */}
       <div className="hf-sheet-header">
         <div className="hf-sheet-top-bar">
@@ -239,9 +242,11 @@ export function ProgramSheet({
               {visiblePhases.map((seg) => {
                 const meta = PHASE_META[seg.phase];
                 return (
-                  <div key={seg.phase} className="hf-timeline-legend-item">
-                    <span className={`hf-legend-dot ${meta.colorClass}`} aria-hidden="true" />
-                    <span className="hf-legend-name">{seg.label}</span>
+                  <div key={seg.phase} className={`hf-timeline-legend-item ${meta.colorClass}`}>
+                    <div className="hf-legend-head">
+                      <span className={`hf-legend-dot ${meta.colorClass}`} aria-hidden="true" />
+                      <span className="hf-legend-name">{seg.label}</span>
+                    </div>
                     <span className="hf-legend-val">
                       {formatDurationShort(seg.durationSec)}, {seg.count} упр.
                     </span>
@@ -284,13 +289,14 @@ export function ProgramSheet({
       <div className="hf-catalog">
         {phaseGroups.map((group, groupIdx) => {
           const meta = PHASE_META[group.phase];
+          const breakdownLabel = workout.phaseBreakdown.find((p) => p.phase === group.phase)?.label;
           return (
-            <div key={`${group.phase}-${groupIdx}`} className="hf-phase-block">
+            <div key={`${group.phase}-${groupIdx}`} className={`hf-phase-block ${meta.colorClass}`}>
               <div className="hf-phase-header">
                 <div className="hf-phase-header-left">
                   <span className={`hf-phase-tick ${meta.colorClass}`} aria-hidden="true" />
-                  <span className="hf-phase-code">{meta.index}</span>
-                  <h3 className="hf-phase-title">{meta.label}</h3>
+                  <span className="hf-phase-code">ФАЗА {formatIndex(groupIdx + 1)}</span>
+                  <h3 className="hf-phase-title">{breakdownLabel ?? meta.label}</h3>
                 </div>
                 <span className="hf-phase-meta">
                   {group.items.length} упр., {formatDurationShort(group.durationSec)}
@@ -335,7 +341,7 @@ export function ProgramSheet({
                           </div>
 
                           <div className="hf-exercise-figure-box">
-                            <ExerciseFigure pattern={item.exercise.pattern} className="hf-exercise-svg" />
+                            <ExerciseFigure pattern={item.exercise.pattern} exerciseId={item.exercise.id} className="hf-exercise-svg" />
                           </div>
 
                           <div className="hf-exercise-main">
@@ -484,7 +490,7 @@ export function ProgramSheet({
                                       }}
                                     >
                                       <div className="hf-alt-fig">
-                                        <ExerciseFigure pattern={alt.pattern} className="hf-alt-svg" />
+                                        <ExerciseFigure pattern={alt.pattern} exerciseId={alt.id} className="hf-alt-svg" />
                                       </div>
                                       <div className="hf-alt-info">
                                         <div className="hf-alt-name">{alt.name}</div>
